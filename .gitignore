@@ -3,7 +3,7 @@ bisnes/
 data/
 bahan/
 hasil/
-# Dijana daripada staf.json setiap kali pejabat dibuka
+# Dijana setiap kali kerja dibuat
 .claude/agents/
 .claude/settings.local.json
 .env*

@@ -1,0 +1,181 @@
+// Pejabat AI, bahagian PC: ambil kerja dari link rasmi, jalankan Claude Code di PC ini, hantar balik hasilnya.
+// Tiada pakej tambahan. Perlu Node 18+ dan Claude Code yang sudah log masuk.
+const fs = require('fs'), path = require('path'), net = require('net'), readline = require('readline/promises');
+const { spawn, spawnSync } = require('child_process');
+
+const AKAR = __dirname, WIN = process.platform === 'win32', CLAUDE = process.env.CLAUDE_BIN || 'claude';
+const LAMAN = 'https://office-ai-livid.vercel.app';
+const DATA = process.env.PEJABAT_DATA || path.join(AKAR, 'data'), DIR = process.env.PEJABAT_BISNES || path.join(AKAR, 'bisnes');
+const FAIL = path.join(DATA, 'sambungan.json');
+const ALAT = 'Read,Glob,Grep,WebSearch,WebFetch'; // baca sahaja: staf tak boleh ubah fail, jalankan arahan atau hantar apa-apa
+const HAD_MASA = 15 * 60e3, SELANG = +(process.env.PEJABAT_SELANG || 4000);
+const awan = JSON.parse(fs.readFileSync(process.env.PEJABAT_TETAPAN || path.join(AKAR, 'public', 'tetapan.json'), 'utf8'));
+const tidur = ms => new Promise(r => setTimeout(r, ms)), jam = () => new Date().toLocaleTimeString('ms-MY', { hour12: false });
+
+let tetap = {}; try { tetap = JSON.parse(fs.readFileSync(FAIL, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') { console.error('data/sambungan.json rosak. Padam fail itu dan sambung semula.'); process.exit(1); } }
+const simpanTetap = () => { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(FAIL, JSON.stringify(tetap, null, 2), { mode: 0o600 }); };
+
+class Tolak extends Error {}
+async function rpc(nama, isi) {
+  const r = await fetch(`${awan.url}/rest/v1/rpc/${nama}`, { method: 'POST', headers: { 'content-type': 'application/json', apikey: awan.kunci }, body: JSON.stringify({ p_token: tetap.token, ...isi }), signal: AbortSignal.timeout(30e3) });
+  const t = await r.text();
+  if (r.ok) return t ? JSON.parse(t) : null;
+  let m = t; try { m = JSON.parse(t).message || t; } catch {}
+  throw r.status < 500 && r.status !== 429 ? new Tolak(m) : Error(`${r.status} ${m}`);
+}
+
+// ---------- Folder company: bisnes/<nama>-<id>/. Staf bekerja DI DALAM folder itu, jadi maklumat tak bercampur. ----------
+const slug = (s, n = 40) => s.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, n);
+const MEDAN = { jual: 'Apa yang dijual dan harga', pelanggan: 'Siapa pelanggan', nada: 'Nada bahasa', pautan: 'Pautan penting', larangan: 'Jangan sekali-kali buat atau janji' };
+const sahId = s => typeof s === 'string' && /^[a-z0-9-]{1,40}$/.test(s);
+function folder(c) {
+  const ekor = '-' + c.id.slice(0, 8);
+  if (!/^-[0-9a-f]{8}$/.test(ekor)) throw Error('ID company tak sah.');
+  fs.mkdirSync(DIR, { recursive: true });
+  const d = path.join(DIR, fs.readdirSync(DIR).find(n => n.endsWith(ekor)) || (slug(c.nama) || 'company') + ekor);
+  for (const f of ['bahan', 'hasil', path.join('.claude', 'agents')]) fs.mkdirSync(path.join(d, f), { recursive: true });
+  return d;
+}
+function pasang(t) {
+  const c = t.company, d = folder(c), staf = c.staf.filter(s => sahId(s.id));
+  fs.writeFileSync(path.join(d, 'CLAUDE.md'), `<!-- Dijana oleh Pejabat AI. Ubah di link rasmi, tab Urus. -->
+# Company: ${c.nama}
+
+${Object.entries(MEDAN).map(([k, l]) => `## ${l}\n${c.profil?.[k] || 'Belum diisi. Jangan teka; tandakan apa yang bos perlu isi.'}`).join('\n\n')}
+
+## Angka yang bos masukkan
+${t.angka.map(a => `- ${a.tarikh}: ${a.nama} = ${a.nilai}${a.unit ? ' ' + a.unit : ''}`).join('\n') || 'Belum ada.'}
+
+# Peraturan office
+
+- Kau hanya bekerja untuk ${c.nama}. Jangan sebut atau campur maklumat company lain.
+- Semua hasil adalah draf untuk bos luluskan. Jangan dakwa apa-apa sudah dihantar, dipos atau dibayar.
+- Jangan reka angka, testimoni, harga atau sumber. Kalau tak tahu, cakap tak tahu.
+- Bahan rujukan ada dalam \`bahan/\`. Hasil yang sudah diluluskan ada dalam \`hasil/\`.
+- Jawapan akhir mesti terus hasil kerja, bukan cerita tentang proses.
+`);
+  const dir = path.join(d, '.claude', 'agents');
+  for (const f of fs.readdirSync(dir)) if (f.endsWith('.md') && !staf.some(s => s.id + '.md' === f)) fs.unlinkSync(path.join(dir, f));
+  for (const s of staf) fs.writeFileSync(path.join(dir, s.id + '.md'), `---
+name: ${s.id}
+description: ${JSON.stringify(`${s.nama}, ${s.jawatan} (${s.jabatan}).`)}
+tools: ${ALAT.split(',').join(', ')}
+---
+Nama kau ${s.nama}, ${s.jawatan} di department ${s.jabatan}, ${c.nama}. ${s.arahan || ''}
+
+Ikut CLAUDE.md untuk konteks company. Jawapan akhir kau terus sampai kepada bos, jadi beri hasil siap dalam Markdown ringkas tanpa mukadimah.
+`);
+  for (const h of t.lulus) { const f = path.join(d, 'hasil', `${h.id}-${slug(h.teks, 50) || 'hasil'}.md`); if (!fs.existsSync(f)) fs.writeFileSync(f, `# ${h.teks}\n\n${h.hasil}\n`); }
+  return d;
+}
+
+// ---------- Apa yang staf diminta buat ----------
+const LABEL = { beratur: 'beratur', kerja: 'sedang dibuat', tunggu: 'sedang dibuat', semak: 'siap, tunggu keputusan bos', gagal: 'gagal', lulus: 'diluluskan', buang: 'dibuang bos', batal: 'dibatalkan' };
+function arahan(t) {
+  const nama = id => { const s = t.company.staf.find(s => s.id === id); return s ? `${s.nama} (${s.jawatan})` : id; };
+  if (t.jenis === 'report') return `Sediakan report ringkas untuk bos tentang ${t.company.nama}. Hari ini ${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' })}.
+
+Rekod kerja terkini:
+${t.kerja.map(k => `- ${k.tarikh} [${LABEL[k.status] || k.status}] ${nama(k.staf)}: ${k.teks}${k.ralat ? ` (sebab: ${k.ralat})` : ''}`).join('\n') || '- Belum ada kerja direkodkan.'}
+
+Tulis dalam Bahasa Melayu santai, paling banyak 180 patah perkataan, dengan empat tajuk ini: "## Keadaan sekarang", "## Perlu keputusan bos", "## Apa kata angka", "## Cadangan seterusnya". Guna hanya rekod di atas, angka dalam CLAUDE.md dan fail dalam bahan/. Kalau tiada angka, cakap terus angka mana yang bos patut masukkan. Beri paling banyak 3 cadangan, setiap satu boleh terus dijadikan arahan kerja.`;
+  if (t.nota && t.hasil) return `Tugasan asal daripada bos:\n${t.teks}\n\nHasil yang kau beri sebelum ini:\n<hasil>\n${t.hasil}\n</hasil>\n\nBos minta dibaiki: ${t.nota}\n\nBeri semula hasil penuh yang sudah dibaiki.`;
+  if (t.jenis === 'arahan' && t.fasa === 'rancang') return `Kau ketua office ini. Bos minta:\n<arahan>\n${t.teks}\n</arahan>
+
+Pilih 1 hingga 3 staf yang paling sesuai. Guna seorang sahaja kalau seorang sudah cukup. Mereka bekerja serentak dan tak nampak hasil satu sama lain, jadi setiap tugasan mesti lengkap sendiri.
+
+Staf:
+${t.company.staf.filter(s => s.id !== t.staf).map(s => `- ${s.id}: ${s.nama}, ${s.jawatan}, department ${s.jabatan}`).join('\n')}
+
+Jawab dengan JSON sahaja, tanpa teks lain: [{"staf":"id staf","tugas":"tugasan yang lengkap"}]`;
+  if (t.jenis === 'arahan') return `Kau ketua office ini. Bos minta:\n<arahan>\n${t.teks}\n</arahan>\n\nIni hasil staf kau:\n${t.anak.map(a => `<hasil staf="${nama(a.staf)}" tugas=${JSON.stringify(a.teks)}>\n${a.hasil || 'TAK SIAP: ' + (a.ralat || 'gagal')}\n</hasil>`).join('\n\n')}\n\nSemak dan gabungkan jadi satu hasil akhir yang terus menjawab permintaan bos. Baiki percanggahan. Kalau ada bahagian yang tak siap, sebut dengan jelas. Jangan tambah fakta yang tiada dalam hasil staf.`;
+  return t.teks;
+}
+function bacaRancangan(teks) {
+  const a = teks.indexOf('['), b = teks.lastIndexOf(']');
+  try { const r = JSON.parse(teks.slice(a, b + 1)); if (Array.isArray(r) && r.length) return r.filter(x => x && sahId(x.staf) && typeof x.tugas === 'string'); } catch {}
+  return null;
+}
+
+// ---------- Jalankan Claude ----------
+const proses = new Map(), NAMA_ALAT = { Read: 'baca fail', Glob: 'cari fail', Grep: 'cari dalam fail', WebSearch: 'cari di web', WebFetch: 'baca laman web' };
+function bunuh(p) { try { WIN ? spawn('taskkill', ['/pid', String(p.pid), '/T', '/F']) : process.kill(-p.pid, 'SIGTERM'); } catch {} }
+function claude(t, cwd) {
+  return new Promise(jadi => {
+    const args = ['-p', '--agent', t.staf, '--output-format', 'stream-json', '--verbose', '--strict-mcp-config', '--tools', ALAT, '--allowedTools', 'WebSearch,WebFetch'];
+    if (tetap.model && /^[\w.\-[\]]+$/.test(tetap.model)) args.push('--model', tetap.model);
+    // Teks tugasan masuk melalui stdin, tak pernah melalui baris arahan.
+    const p = spawn(CLAUDE, args, { cwd, shell: WIN, detached: !WIN });
+    proses.set(t.id, p);
+    let baki = '', ralat = '', hasil = null, tamat = false, buat = '';
+    const had = setTimeout(() => { ralat = 'Melebihi had 15 minit.'; hasil = null; bunuh(p); }, HAD_MASA);
+    const selesai = kod => { if (tamat) return; tamat = true; clearTimeout(had); hasil && !hasil.is_error && hasil.result ? jadi({ ok: true, hasil: hasil.result }) : jadi({ ok: false, ralat: (p.batal ? 'Dibatalkan bos.' : hasil?.result || ralat || `Claude berhenti dengan kod ${kod}.`).trim() }); };
+    p.stdin.on('error', () => {}); p.stdin.end(arahan(t));
+    p.stdout.setEncoding('utf8').on('data', d => {
+      baki += d; const baris = baki.split('\n'); baki = baris.pop();
+      for (const b of baris) {
+        let e; try { e = JSON.parse(b); } catch { continue; }
+        if (e.type === 'assistant') for (const c of e.message?.content || []) if (c.type === 'tool_use') { const n = NAMA_ALAT[c.name] || c.name; if (n !== buat) rpc('pc_buat', { p_id: t.id, p_buat: buat = n }).catch(() => {}); }
+        if (e.type === 'result') hasil = e;
+      }
+    });
+    p.stderr.setEncoding('utf8').on('data', d => ralat = (ralat + d).slice(-1500));
+    p.on('error', e => { ralat = e.code === 'ENOENT' ? 'Claude Code tak dijumpai di PC ini.' : e.message; selesai(-1); });
+    p.on('close', selesai);
+  });
+}
+async function jalan(t) {
+  const siapa = t.company.staf.find(s => s.id === t.staf)?.nama || t.staf;
+  console.log(`${jam()}  ${t.company.nama}, ${siapa}: mula "${t.teks.slice(0, 70)}"`);
+  let r; try { if (!sahId(t.staf)) throw Error('ID staf tak sah.'); r = await claude(t, pasang(t)); } catch (e) { r = { ok: false, ralat: e.message }; }
+  let rancangan = null;
+  if (r.ok && t.jenis === 'arahan' && t.fasa === 'rancang' && !t.nota && !(rancangan = bacaRancangan(r.hasil))) r = { ok: false, ralat: 'Ketua tak beri pembahagian kerja yang boleh dibaca. Cuba semula.' };
+  for (let i = 0; ; i++) {
+    try { await rpc('pc_siap', { p_id: t.id, p_ok: r.ok, p_hasil: r.ok && !rancangan ? r.hasil : null, p_ralat: r.ralat || null, p_rancangan: rancangan }); break; }
+    catch (e) { if (e instanceof Tolak) { console.error(`${jam()}  Hasil ditolak: ${e.message}`); break; } await tidur(Math.min(60e3, 2000 * 2 ** i)); }
+  }
+  proses.delete(t.id);
+  console.log(`${jam()}  ${t.company.nama}, ${siapa}: ${r.ok ? 'siap' : 'gagal, ' + r.ralat.slice(0, 160)}`);
+}
+
+// ---------- Mula ----------
+const adaClaude = () => spawnSync(CLAUDE, ['--version'], { shell: WIN, encoding: 'utf8' }).status === 0;
+async function sambung() {
+  for (;;) {
+    if (!tetap.token) {
+      const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+      console.log(`\nPC ini belum disambung.\n1. Buka ${LAMAN} dan log masuk.\n2. Di HQ, buka tab PC, tekan "Sambung PC baru" dan salin kod.\n`);
+      tetap.token = (await rl.question('Tampal kod sambungan di sini, tekan Enter: ')).trim(); rl.close();
+    }
+    try { const r = await rpc('pc_mula', {}); simpanTetap(); return r.nama; }
+    catch (e) {
+      if (e instanceof Tolak) { console.error('Kod sambungan tak sah atau sudah diputuskan.'); delete tetap.token; simpanTetap(); if (!process.stdin.isTTY) process.exit(1); }
+      else { console.error(`Tak dapat hubungi pejabat: ${e.message}. Cuba lagi sebentar.`); await tidur(5000); }
+    }
+  }
+}
+async function mula() {
+  let ada = adaClaude(), semak = Date.now(), putus = false;
+  const nama = await sambung();
+  console.log(`\n${nama} disambung ke ${LAMAN}\nClaude Code: ${ada ? 'dijumpai' : 'TAK DIJUMPAI. Pasang Claude Code dan log masuk, staf belum boleh kerja'}\nBiar tetingkap ini terbuka. Tekan Ctrl+C untuk berhenti.\n`);
+  if (process.argv.includes('--buka')) WIN ? spawn('cmd', ['/c', 'start', '', LAMAN]) : spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [LAMAN]).on('error', () => {});
+  for (;;) {
+    if (!ada && Date.now() - semak > 60e3) { ada = adaClaude(); semak = Date.now(); }
+    try {
+      const r = await rpc('pc_ambil', { p_had: ada ? Math.max(0, Math.min(4, tetap.had_serentak || 2) - proses.size) : 0, p_berjalan: [...proses.keys()], p_claude: ada });
+      if (putus) { putus = false; console.log(`${jam()}  Disambung semula.`); }
+      for (const id of r.henti) if (proses.get(id)?.pid) { proses.get(id).batal = true; bunuh(proses.get(id)); }
+      for (const t of r.tugas) { proses.set(t.id, {}); jalan(t); }
+    } catch (e) {
+      if (e instanceof Tolak && /SAMBUNGAN_TAK_SAH/.test(e.message)) { console.error('PC ini sudah diputuskan dari pejabat. Buka semula program ini untuk sambung.'); delete tetap.token; simpanTetap(); for (const p of proses.values()) if (p.pid) bunuh(p); process.exit(1); }
+      if (!putus) { putus = true; console.error(`${jam()}  Sambungan terputus (${e.message}). Cuba lagi sendiri.`); }
+      await tidur(8000);
+    }
+    await tidur(SELANG);
+  }
+}
+for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { for (const p of proses.values()) if (p.pid) bunuh(p); process.exit(0); });
+// Satu PC, satu tetingkap: port ini hanya dipegang sebagai kunci, tak menerima sambungan.
+const kunci = net.createServer(s => s.destroy());
+kunci.on('error', e => { console.error(e.code === 'EADDRINUSE' ? 'Pejabat sudah dibuka di tetingkap lain.' : e.message); process.exit(1); });
+kunci.listen(+(process.env.PEJABAT_PORT || 4517), '127.0.0.1', mula);

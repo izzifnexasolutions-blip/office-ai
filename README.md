@@ -1,8 +1,10 @@
 # Pejabat AI
 
-Pejabat maya di komputer kau sendiri. Staf di dalamnya ialah agent Claude Code yang guna langganan Claude kau, jadi tak perlu API key.
+Satu company, satu office. Setiap office ada department, staf AI, kerja, angka dan report sendiri, dan maklumatnya tak bercampur. Buka dari telefon atau PC di <https://office-ai-livid.vercel.app>.
 
-## Pasang (sekali sahaja)
+Staf ialah agent Claude Code yang guna langganan Claude kau di PC kau sendiri, jadi tak perlu API key. PC mesti hidup supaya staf boleh bekerja.
+
+## Sambung PC (sekali sahaja)
 
 1. Pasang [Node.js](https://nodejs.org) versi 18 ke atas dan [Git](https://git-scm.com).
 2. Pasang [Claude Code](https://code.claude.com/docs), buka terminal, taip `claude` dan log masuk.
@@ -12,37 +14,29 @@ Pejabat maya di komputer kau sendiri. Staf di dalamnya ialah agent Claude Code y
 git clone https://github.com/izzifnexasolutions-blip/office-ai
 ```
 
-Klik dua kali `Buka Pejabat.bat` untuk buka (atau `node server.js --buka` di Mac dan Linux). Untuk ambil versi terbaru, klik dua kali `Kemas Kini.bat`.
+4. Di laman pejabat, buka HQ, tab "PC dan akaun", tekan "Sambung PC baru" dan salin kod.
+5. Klik dua kali `Buka Pejabat.bat` (atau `node pc.js` di Mac dan Linux), tampal kod, tekan Enter. Biar tetingkap itu terbuka.
+
+Untuk ambil versi terbaru, klik dua kali `Kemas Kini.bat`.
 
 ## Guna
 
-1. **Tambah bisnes.** Tab Bisnes, tekan Tambah bisnes, isi apa yang dijual, pelanggan, nada bahasa dan larangan. Ulang untuk setiap bisnes.
-2. **Beri tugas.** Klik staf, pilih bisnes, tulis tugasan. Pilih "Semua bisnes" untuk hantar tugasan sama kepada setiap bisnes secara berasingan.
-3. **Luluskan.** Hasil siap masuk ke tab Kelulusan. Lulus, minta baiki atau buang.
-4. **Tapis.** Menu di atas tunjuk satu bisnes atau semua sekali.
+1. **Tambah company.** Pilih jenisnya. Office baru terbuka dengan department yang sesuai.
+2. **Masuk office.** Report terus keluar. Report baru ditulis sekali sehari bila kau masuk, atau bila kau tekan "Report baru".
+3. **Minta apa sahaja.** Tulis di kotak bawah. Ketua office pilih staf, gabungkan hasil mereka dan hantar kepada kau.
+4. **Luluskan.** Lulus, minta baiki atau buang.
+5. **Isi angka dan maklumat company** dalam tab Urus. Report hanya guna angka yang kau masukkan sendiri.
 
-## Di mana data disimpan
-
-Setiap bisnes ada folder sendiri dalam komputer kau:
+## Fail di PC
 
 ```
-bisnes/kek-rumah/
-  profil.json   maklumat bisnes
-  CLAUDE.md     dijana daripada profil, dibaca oleh staf
-  bahan/        letak transkrip, data jualan, senarai harga di sini
-  hasil/        kerja yang sudah diluluskan
+bisnes/nama-company-1a2b3c4d/
+  bahan/   letak senarai stok, data jualan, transkrip di sini
+  hasil/   kerja yang sudah diluluskan
 ```
 
-Staf yang bekerja untuk satu bisnes tak boleh baca folder bisnes lain. Folder `bisnes/` dan `data/` tidak dimasukkan ke GitHub. Buat salinan sendiri kalau tukar komputer.
-
-## Ubah staf
-
-- Nama pejabat, staf, jawatan, warna dan arahan: `staf.json`, kemudian buka semula pejabat. Ada 15 meja.
-- `had_serentak`: berapa staf boleh kerja serentak. Lagi tinggi, lagi cepat had langganan Claude habis.
-- `gaya`: `tudung`, `songkok`, `topi`, `ikat`, `panjang`, `pendek` atau `keriting`.
+Folder `bisnes/` dan `data/` tidak dimasukkan ke GitHub. `data/sambungan.json` ada kunci PC kau, jangan kongsi. Dalam fail yang sama kau boleh letak `"had_serentak": 3` untuk ubah berapa staf boleh kerja serentak (asal 2, paling banyak 4).
 
 ## Apa staf boleh dan tak boleh buat
 
-Boleh baca fail dalam folder ini dan cari di web. Tak boleh ubah fail, jalankan arahan, hantar mesej atau pos ke media sosial. Pejabat hanya boleh dibuka dari komputer kau sendiri.
-
-Kalau kau buka Claude Code dalam folder ini dan suruh dia guna staf (contoh: "suruh mira tulis skrip"), staf itu akan nampak bekerja dalam pejabat juga.
+Boleh baca fail dalam folder company itu dan cari di web. Tak boleh ubah fail, jalankan arahan, hantar mesej atau pos ke media sosial.

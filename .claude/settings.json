@@ -1,7 +1,0 @@
-{
-  "hooks": {
-    "SubagentStart": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/hook.js"], "timeout": 5 }] }],
-    "PreToolUse": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/hook.js"], "timeout": 5 }] }],
-    "SubagentStop": [{ "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/hook.js"], "timeout": 5 }] }]
-  }
-}
