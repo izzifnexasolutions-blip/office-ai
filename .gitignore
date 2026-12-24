@@ -1,0 +1,10 @@
+# Data bisnes kau. Repo ini public, jadi semua ini kekal dalam komputer sahaja.
+bisnes/
+data/
+bahan/
+hasil/
+# Dijana daripada staf.json setiap kali pejabat dibuka
+.claude/agents/
+.claude/settings.local.json
+.env*
+node_modules/
