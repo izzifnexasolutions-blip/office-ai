@@ -547,7 +547,7 @@ async function sediaFail(f){let b=f,nama=f.name||'gambar.jpg';const gambar=/^ima
 function lukisLampiran(){$('lampir').replaceChildren(...lampirC().map(f=>el('span',{},f.nama,butang('×',()=>{lampiran.set(off,lampirC().filter(x=>x!=f));lukisLampiran()},'',{'aria-label':'Buang '+f.nama}))));$('lampir').hidden=!lampirC().length||!off;$('klip').hidden=!off}
 $('klip').onclick=()=>$('fail').click();
 $('fail').onchange=async e=>{const o=off,l=[...e.target.files];e.target.value='';for(const f of l){if((lampiran.get(o)||[]).length>=8){ralat('Paling banyak 8 fail sekali hantar.');break}try{const s=await sediaFail(f);lampiran.set(o,[...(lampiran.get(o)||[]),s])}catch(x){ralat(x.message)}}lukisLampiran()};
-const failPerlu=c=>S.fail.filter(f=>f.c==c.id&&f.status!='siap').map(f=>el('section',{kelas:'kerja-item'},el('p',{},f.nama),el('p',{kelas:f.status=='gagal'?'amaran':'kecil'},f.status=='gagal'?f.ralat:'Menunggu PC ambil fail ini.'),el('div',{kelas:'baris'},butang('Buang',()=>buatkan('buangFail',f.id)))));
+const failPerlu=c=>S.fail.filter(f=>f.c==c.id&&f.status!='siap').map(f=>el('section',{kelas:'kerja-item'},el('p',{},f.nama),el('p',{kelas:f.status=='gagal'?'amaran':'kecil'},f.status=='gagal'?f.ralat:pcHidup()&&Date.now()-f.masa>12e4?'PC belum ambil fail ini. Di PC, tutup Buka Pejabat, klik dua kali Kemas Kini, kemudian buka semula.':'Menunggu PC ambil fail ini.'),el('div',{kelas:'baris'},butang('Buang',()=>buatkan('buangFail',f.id)))));
 
 /* ---------- Arahan umum ---------- */
 let sasaran=new Set();const sasarC=()=>aktif().filter(c=>sasaran.has(c.id));
