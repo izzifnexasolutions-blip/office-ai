@@ -60,6 +60,22 @@ const TEMPLAT = {
   video: { nama: 'Studio video', jab: { HQ: ['ketua', 'arkib', 'data'], Skrip: ['skrip', 'fakta', 'storyboard'], Produksi: ['visual', 'klip', 'vo'], Terbitan: ['sosial', 'copy', 'kualiti'] }, angka: ['Video siap bulan ini', 'Video dipos bulan ini', 'Tontonan bulan ini', 'Follower'] },
   servis: { nama: 'Servis dan agensi', jab: { HQ: ['ketua', 'data', 'kewangan'], Projek: ['projek', 'kualiti'], Jualan: ['proposal', 'susulan'], Pelanggan: ['pelanggan', 'dokumen'], Konten: ['copy', 'sosial', 'visual'] }, angka: ['Projek aktif', 'Invois belum dibayar', 'Jualan bulan ini'] }
 };
+// Cadangan kerja berulang: [peranan, ulang, hari, kerja]. Bos yang pilih; tiada yang hidup sendiri.
+const RUTIN = {
+  akaun: [
+    ['kewangan', 'minggu', 1, 'Semak rekod Akaun minggu ini. Beritahu aku baki bank, hasil, belanja dan untung setakat ini, apa yang pelik, dan paling banyak 3 perkara yang aku patut buat minggu ini.'],
+    ['invois', 'bulan', 2, 'Semak invois bulan lepas untuk e-Invois. Senaraikan invois yang masih draf dan apa yang perlu disahkan. Ingatkan aku tarikh akhir e-Invois disatukan, iaitu 7 hari selepas hujung bulan.'],
+    ['lejar', 'bulan', 3, 'Sediakan senarai semak tutup akaun bulan lepas. Bandingkan hasil dan belanja dengan bulan sebelumnya, tunjuk akaun yang bakinya pelik, dan senaraikan catatan yang mungkin tertinggal.'],
+    ['caruman', 'bulan', 8, 'Senaraikan KWSP, PERKESO, EIS dan PCB yang perlu dibayar sebelum 15hb bulan ini, dengan jumlah daripada rekod Akaun. Tandakan apa yang masih tertunggak daripada bulan lama.'],
+    ['bank', 'bulan', 10, 'Padankan penyata bank bulan lepas dalam bahan/masuk dengan rekod Akaun. Senaraikan transaksi yang tiada bukti atau tak sepadan. Kalau penyata belum ada, minta aku hantar.'],
+    ['kutipan', 'bulan', 20, 'Semak jumlah yang pelanggan masih hutang dalam rekod Akaun. Sediakan draf mesej peringatan yang sopan, dan senaraikan maklumat pelanggan yang kau perlukan daripada aku.'],
+    ['pematuhan', 'bulan', 25, 'Senaraikan tarikh akhir cukai, caruman, e-Invois dan SSM untuk bulan depan, dengan pautan sumber rasmi. Tandakan yang paling dekat.']
+  ],
+  lain: [
+    ['ketua', 'minggu', 1, 'Rancang kerja minggu ini. Semak kerja minggu lepas, beritahu apa yang tertangguh, dan cadangkan 3 kerja paling penting.'],
+    ['data', 'bulan', 1, 'Ringkaskan prestasi bulan lepas daripada angka dan kerja yang aku luluskan. Beritahu apa yang naik, apa yang turun, dan angka mana yang belum diisi.']
+  ]
+};
 const NAMA_P = ['Suri', 'Hana', 'Mira', 'Lina', 'Qistina', 'Elly', 'Wati', 'Aina', 'Balqis', 'Nadia', 'Sofea', 'Zara', 'Izzah', 'Farah', 'Dayang', 'Mastura', 'Alya', 'Rania', 'Umi', 'Yana'];
 const NAMA_L = ['Farid', 'Aidil', 'Danish', 'Rizal', 'Syafiq', 'Hakim', 'Zul', 'Amir', 'Irfan', 'Luqman', 'Haziq', 'Naim', 'Fikri', 'Jeff', 'Kamal', 'Ravi', 'Wei Han', 'Adam', 'Shah', 'Badrul'];
 const RUPA_P = [['tudung', '#f0c9c2'], ['ikat', '#4a2c1d'], ['tudung', '#6d8f7b'], ['panjang', '#1f1a1a'], ['tudung', '#d9d3c7'], ['ikat', '#7a4a25'], ['tudung', '#a33a52']];
@@ -75,4 +91,4 @@ function buatStaf(jenis, ke = 0) {
   }
   return hasil;
 }
-if (typeof module == 'object') module.exports = { TEMPLAT, PERANAN, buatStaf };
+if (typeof module == 'object') module.exports = { TEMPLAT, PERANAN, RUTIN, buatStaf };

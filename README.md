@@ -29,8 +29,23 @@ Untuk ambil versi terbaru, klik dua kali `Kemas Kini.bat`.
 2. **Masuk office.** Report terus keluar. Report baru ditulis sekali sehari bila kau masuk, atau bila kau tekan "Report baru".
 3. **Minta apa sahaja.** Tulis di kotak bawah. Ketua office pilih staf, gabungkan hasil mereka dan hantar kepada kau.
 4. **Luluskan.** Lulus, minta baiki atau buang.
-5. **Isi angka dan maklumat company** dalam tab Urus. Report hanya guna angka yang kau masukkan sendiri.
+5. **Isi angka dan maklumat company** dalam tab Urus. Report hanya guna angka yang kau masukkan sendiri atau yang masuk dari sistem Akaun.
 6. **Sambung repo GitHub (pilihan).** Isi `nama-akaun/nama-repo` dalam tab Urus. PC salin dokumen, data dan kod repo itu ke `bahan/` dan staf baca dari situ. Video, gambar dan audio tidak dimuat turun. Repo private perlu Git di PC itu sudah log masuk GitHub.
+
+7. **Hantar fail.** Tekan "Fail" di kotak bawah untuk hantar gambar resit, PDF, Excel (.xlsx), CSV atau TXT dari telefon, sampai 6 MB sefail. PC simpan fail itu dalam `bisnes/<company>/bahan/masuk/`, kemudian isinya dipadam dari pejabat.
+
+## Kerja rutin
+
+Dalam office, buka Staf, "Kerja rutin". Pilih kerja, siapa buat, dan setiap hari, minggu atau bulan. Staf mula sendiri selepas 7 pagi waktu Malaysia dan hasilnya masuk ke Lulus. Office Akaun ada 7 cadangan siap, contohnya semakan mingguan, senarai caruman sebelum 15hb dan senarai semak tutup bulan. Tiada rutin yang hidup sebelum kau pilih. Kalau PC tak hidup, rutin yang terlepas dibuat sekali sahaja bila PC hidup semula. Setiap rutin guna had langganan Claude kau.
+
+## Rekod sebenar dari sistem Akaun
+
+1. Dalam sistem Akaun, pilih syarikat, buka menu Sambungan, dan di "MCP baca sahaja" salin alamat serta jana kunci.
+2. Di PC, klik dua kali `Sambung Akaun.bat` (atau `node pc.js --akaun`) dan tampal kedua-duanya. Ulang untuk setiap syarikat.
+
+Sebelum setiap kerja, PC ambil rekod terkini dan simpan salinan dalam `bisnes/<company>/bahan/akaun-sebenar/`: hasil, belanja, untung dan baki setiap akaun untuk 7 bulan, serta 20 invois terkini. Program juga semak sendiri perkara seperti caruman yang lepas tarikh, invois yang lama jadi draf dan belanja yang melonjak. Angka penting masuk ke Report setiap jam selagi PC hidup.
+
+Sambungan ini hanya membaca. Ia tak beri nama pelanggan, slip gaji atau maklumat pekerja, dan staf tak boleh posting atau membayar. Kunci disimpan di PC sahaja, dalam `data/akaun.json`, dan tak diberi kepada staf AI. Untuk putuskan, buka `Sambung Akaun.bat` sekali lagi dan batalkan kunci itu dalam Akaun.
 
 ## Arahan umum
 
