@@ -2,6 +2,7 @@
 // Tiada pakej tambahan. Perlu Node 18+ dan Claude Code yang sudah log masuk.
 const fs = require('fs'), path = require('path'), net = require('net'), readline = require('readline/promises');
 const { spawn, spawnSync } = require('child_process');
+const { pos, sambungBuffer, SERVIS } = require('./pos.js');
 
 const AKAR = __dirname, WIN = process.platform === 'win32', CLAUDE = process.env.CLAUDE_BIN || 'claude';
 const LAMAN = 'https://office-ai-livid.vercel.app';
@@ -83,6 +84,20 @@ ${repo ? `
 ## Repo GitHub company
 Salinan fail teks daripada ${repo.nama} ada dalam \`bahan/${repo.f}/\`. Mula dengan README.md di situ. Senarai semua fail dalam repo, termasuk media, ada dalam \`bahan/${repo.f}-senarai-fail.txt\`.${repo.amaran}
 Video, gambar dan audio tidak dimuat turun. Jangan dakwa kau sudah menonton atau mendengarnya. Sebut laluan fail bila kau petik sesuatu daripada repo.
+` : ''}${c.saluran?.length ? `
+## Pos media sosial
+Akaun office ini:
+${c.saluran.map(s => `- \`${s.id}\`: ${SERVIS[s.servis] || s.servis}, ${s.nama}`).join('\n')}
+Sekarang ${new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Kuala_Lumpur' }).slice(0, 16)} waktu Malaysia.
+Kau tak boleh pos sendiri. Kalau bos minta pos atau jadualkan pos, sediakan draf dengan meletakkan SATU blok ini di hujung jawapan. Ini hanya draf: ia naik selepas bos luluskan. Jangan letak blok ini kalau bos tak minta pos.
+\`\`\`pos
+[{"fail":"bahan/folder/video.mp4","kapsyen":"kapsyen penuh dengan hashtag","saluran":["id akaun"],"masa":"2026-01-31T20:00:00+08:00","ai":false}]
+\`\`\`
+- \`fail\`: laluan sebenar yang bermula dengan \`bahan/\`.${repo ? ` Untuk fail dalam repo, guna \`bahan/${repo.f}/\` diikuti laluan dalam senarai fail.` : ''} Semak ia memang wujud. \`null\` kalau teks sahaja; TikTok dan Instagram mesti ada video atau gambar.
+- \`masa\`: \`null\` bermakna pos sebaik sahaja bos luluskan.
+- \`ai\`: \`true\` kalau visual atau suara dijana AI.
+- Had kapsyen: Threads 500 aksara, TikTok dan Instagram 2,200.
+- Kalau kau ketua dan staf sudah beri blok pos, gabungkan jadi satu blok sahaja.
 ` : ''}
 # Peraturan office
 
@@ -192,11 +207,25 @@ async function sambung() {
     }
   }
 }
+async function pasangBuffer() {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  console.log('\nSambung Buffer\n1. Di Buffer, sambung akaun TikTok, Instagram, Facebook atau Threads kau.\n2. Buka https://publish.buffer.com/settings/api dan cipta API key. Pilih semua kebenaran untuk account, posts dan assets.\n\nKunci disimpan di PC ini sahaja (data/buffer.json). Jangan kongsi dengan sesiapa.\n');
+  const kunci = (await rl.question('Tampal kunci Buffer di sini, tekan Enter: ')).trim(); rl.close();
+  try {
+    if (!/^[\x21-\x7e]{10,4000}$/.test(kunci)) throw Error('Kunci itu tak lengkap.');
+    const { akaun, naik } = await sambungBuffer(kunci);
+    if (!naik) throw Error('Kunci ini tiada kebenaran muat naik video. Cipta kunci baru dan pilih assets:write juga.');
+    fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(path.join(DATA, 'buffer.json'), JSON.stringify({ kunci }), { mode: 0o600 });
+    console.log('\nBuffer disambung. Akaun dijumpai:'); for (const a of akaun) console.log(`- ${SERVIS[a.servis] || a.servis}: ${a.nama}${SERVIS[a.servis] ? '' : ' (belum disokong)'}${a.nota ? ' (' + a.nota + ')' : ''}`);
+    console.log(akaun.length ? `\nBiar Buka Pejabat hidup. Di ${LAMAN}, buka HQ, tab "PC dan akaun", dan pilih office untuk setiap akaun.` : '\nBelum ada akaun sosial di Buffer. Sambung TikTok atau yang lain di sana dulu.');
+  } catch (e) { console.error('\nTak berjaya: ' + e.message); process.exitCode = 1; }
+}
 async function mula() {
   let ada = adaClaude(), semak = Date.now(), putus = false;
   const nama = await sambung();
   console.log(`\n${nama} disambung ke ${LAMAN}\nClaude Code: ${ada ? 'dijumpai' : 'TAK DIJUMPAI. Pasang Claude Code dan log masuk, staf belum boleh kerja'}\nBiar tetingkap ini terbuka. Tekan Ctrl+C untuk berhenti.\n`);
   if (process.argv.includes('--buka')) WIN ? spawn('cmd', ['/c', 'start', '', LAMAN]) : spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [LAMAN]).on('error', () => {});
+  pos({ rpc, folder, tarikRepo, DATA, jam, selang: Math.max(SELANG, SELANG < 4000 ? 0 : 10e3) });
   for (;;) {
     if (!ada && Date.now() - semak > 60e3) { ada = adaClaude(); semak = Date.now(); }
     try {
@@ -214,6 +243,8 @@ async function mula() {
 }
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { for (const p of proses.values()) if (p.pid) bunuh(p); process.exit(0); });
 // Satu PC, satu tetingkap: port ini hanya dipegang sebagai kunci, tak menerima sambungan.
+if (process.argv.includes('--buffer')) pasangBuffer(); else {
 const kunci = net.createServer(s => s.destroy());
 kunci.on('error', e => { console.error(e.code === 'EADDRINUSE' ? 'Pejabat sudah dibuka di tetingkap lain.' : e.message); process.exit(1); });
 kunci.listen(+(process.env.PEJABAT_PORT || 4517), '127.0.0.1', mula);
+}

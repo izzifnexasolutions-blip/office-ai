@@ -28,6 +28,18 @@ Untuk ambil versi terbaru, klik dua kali `Kemas Kini.bat`.
 5. **Isi angka dan maklumat company** dalam tab Urus. Report hanya guna angka yang kau masukkan sendiri.
 6. **Sambung repo GitHub (pilihan).** Isi `nama-akaun/nama-repo` dalam tab Urus. PC salin fail teks repo itu ke `bahan/` dan staf baca dari situ. Video, gambar dan audio tidak dimuat turun. Repo private perlu Git di PC itu sudah log masuk GitHub.
 
+## Pos ke TikTok, Instagram, Facebook dan Threads
+
+Pos dihantar melalui [Buffer](https://buffer.com). Staf sediakan video, kapsyen dan masa sebagai draf. Tiada apa yang naik sebelum kau tekan "Luluskan dan pos".
+
+1. Buka akaun Buffer dan sambung akaun sosial kau di sana.
+2. Cipta API key di <https://publish.buffer.com/settings/api> dengan semua kebenaran untuk account, posts dan assets.
+3. Di PC, klik dua kali `Sambung Buffer.bat` (atau `node pc.js --buffer`) dan tampal kunci itu. Kunci disimpan di PC sahaja, dalam `data/buffer.json`.
+4. Di HQ, tab "PC dan akaun", pilih office untuk setiap akaun. Satu akaun untuk satu office sahaja.
+5. Dalam office, buka tab Pos, atau minta ketua: "jadualkan video terbaru ke TikTok malam ini".
+
+PC mesti hidup semasa video dimuat naik ke Buffer. Selepas pos masuk jadual Buffer, PC boleh ditutup. Video dalam repo GitHub diambil bila perlu sahaja dan salinannya dipadam selepas dihantar; untuk repo yang guna Git LFS, Git LFS mesti ada di PC. Kalau sambungan putus tepat semasa pos dihantar, pejabat berhenti dan minta kau semak akaun itu dulu, supaya pos tak naik dua kali.
+
 ## Fail di PC
 
 ```
@@ -36,8 +48,8 @@ bisnes/nama-company-1a2b3c4d/
   hasil/   kerja yang sudah diluluskan
 ```
 
-Folder `bisnes/` dan `data/` tidak dimasukkan ke GitHub. `data/sambungan.json` ada kunci PC kau, jangan kongsi. Dalam fail yang sama kau boleh letak `"had_serentak": 3` untuk ubah berapa staf boleh kerja serentak (asal 2, paling banyak 4).
+Folder `bisnes/` dan `data/` tidak dimasukkan ke GitHub. `data/sambungan.json` ada kunci PC kau dan `data/buffer.json` ada kunci Buffer kau, jangan kongsi. Dalam fail yang sama kau boleh letak `"had_serentak": 3` untuk ubah berapa staf boleh kerja serentak (asal 2, paling banyak 4).
 
 ## Apa staf boleh dan tak boleh buat
 
-Boleh baca fail dalam folder company itu dan cari di web. Tak boleh ubah fail, jalankan arahan, hantar mesej atau pos ke media sosial.
+Boleh baca fail dalam folder company itu dan cari di web. Tak boleh ubah fail, jalankan arahan, hantar mesej atau pos sendiri. Untuk media sosial, staf hanya boleh sediakan draf.
