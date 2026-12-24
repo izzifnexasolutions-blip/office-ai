@@ -17,9 +17,10 @@ for (const s of cfg.staf) {
 if (cfg.model && !/^[\w.\-[\]]+$/.test(cfg.model)) throw Error('staf.json: nama model tak sah');
 
 // staf.json ialah sumber utama. Fail agent Claude Code dijana daripadanya.
-const dirAgen = path.join(AKAR, '.claude', 'agents');
-fs.mkdirSync(dirAgen, { recursive: true });
-for (const s of cfg.staf) fs.writeFileSync(path.join(dirAgen, s.id + '.md'),
+function tulisAgen(akar) {
+  const dir = path.join(akar, '.claude', 'agents');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const s of cfg.staf) fs.writeFileSync(path.join(dir, s.id + '.md'),
 `---
 name: ${s.id}
 description: ${JSON.stringify(`${s.nama}, ${s.jawatan} (${s.jabatan}). Guna untuk kerja ${s.jawatan.toLowerCase()}.`)}
@@ -30,6 +31,37 @@ Nama kau ${s.nama}, ${s.jawatan} di jabatan ${s.jabatan}. ${s.arahan}
 
 Baca CLAUDE.md untuk konteks bisnes. Jawapan akhir kau terus masuk ke barisan kelulusan bos, jadi beri hasil siap dalam Markdown ringkas tanpa mukadimah.
 `);
+}
+tulisAgen(AKAR);
+
+// Setiap bisnes ada folder sendiri: bisnes/<id>/. Staf bekerja DI DALAM folder itu, jadi maklumat tak bercampur.
+const DIR_BISNES = path.join(AKAR, 'bisnes'), bisnes = new Map();
+const MEDAN = { jual: 'Apa yang dijual dan harga', pelanggan: 'Siapa pelanggan', nada: 'Nada bahasa', pautan: 'Pautan penting', larangan: 'Jangan sekali-kali buat atau janji' };
+const dirBisnes = id => path.join(DIR_BISNES, id);
+function pasangBisnes(p) {
+  const d = dirBisnes(p.id);
+  for (const f of ['bahan', 'hasil']) fs.mkdirSync(path.join(d, f), { recursive: true });
+  fs.writeFileSync(path.join(d, 'CLAUDE.md'), `<!-- Dijana oleh Pejabat AI daripada profil.json. Ubah dalam pejabat, tab Bisnes. -->
+# Bisnes: ${p.nama}
+
+${Object.entries(MEDAN).map(([k, l]) => `## ${l}\n${p[k] || 'Belum diisi. Jangan teka; tandakan apa yang bos perlu isi.'}`).join('\n\n')}
+
+# Peraturan pejabat
+
+- Kau hanya bekerja untuk ${p.nama}. Jangan sebut atau campur maklumat bisnes lain.
+- Semua hasil adalah draf untuk bos luluskan. Jangan dakwa apa-apa sudah dihantar, dipos atau dibayar.
+- Jangan reka angka, testimoni, harga atau sumber. Kalau tak tahu, cakap tak tahu.
+- Bahan rujukan ada dalam \`bahan/\`. Hasil yang sudah diluluskan ada dalam \`hasil/\`.
+- Jawapan akhir mesti terus hasil kerja, bukan cerita tentang proses.
+`);
+  tulisAgen(d);
+}
+fs.mkdirSync(DIR_BISNES, { recursive: true });
+for (const d of fs.readdirSync(DIR_BISNES, { withFileTypes: true })) {
+  if (!d.isDirectory() || !/^[a-z0-9-]+$/.test(d.name)) continue;
+  try { const p = { ...JSON.parse(fs.readFileSync(path.join(DIR_BISNES, d.name, 'profil.json'), 'utf8')), id: d.name }; pasangBisnes(p); bisnes.set(p.id, p); }
+  catch (e) { console.error(`bisnes/${d.name} dilangkau: ${e.message}`); }
+}
 
 let data = { tugas: [], log: [], no: 0 };
 try { data = JSON.parse(fs.readFileSync(FAIL_DATA, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') { console.error('data/pejabat.json rosak. Betulkan atau alihkan fail itu dulu.', e.message); process.exit(1); } }
@@ -38,13 +70,13 @@ for (const t of data.tugas) if (t.status === 'kerja') { t.status = 'gagal'; t.ra
 const proses = new Map(), pendengar = new Set(), langsung = {};
 const adaClaude = spawnSync(CLAUDE, ['--version'], { shell: WIN, encoding: 'utf8' }).status === 0;
 
-const keadaan = () => ({ nama: cfg.nama, claude: adaClaude, staf: cfg.staf.map(({ arahan, ...s }) => s), tugas: data.tugas.slice(-150).map(({ sesi, ...t }) => t), log: data.log.slice(-80), langsung });
+const keadaan = () => ({ nama: cfg.nama, claude: adaClaude, staf: cfg.staf.map(({ arahan, ...s }) => s), bisnes: [...bisnes.values()], tugas: data.tugas.slice(-150).map(({ sesi, ...t }) => t), log: data.log.slice(-80), langsung });
 function simpan() {
   fs.mkdirSync(path.dirname(FAIL_DATA), { recursive: true });
   fs.writeFileSync(FAIL_DATA + '.tmp', JSON.stringify(data, null, 1)); fs.renameSync(FAIL_DATA + '.tmp', FAIL_DATA);
 }
 function siar() { const m = `data: ${JSON.stringify(keadaan())}\n\n`; for (const r of pendengar) r.write(m); }
-function catat(staf, teks) { data.log.push({ masa: Date.now(), staf, teks }); data.log = data.log.slice(-300); }
+function catat(staf, teks, bisnes) { data.log.push({ masa: Date.now(), staf, teks, bisnes }); data.log = data.log.slice(-300); }
 function kemas() { simpan(); siar(); }
 
 const NAMA_ALAT = { Read: 'baca fail', Glob: 'cari fail', Grep: 'cari dalam fail', WebSearch: 'cari di web', WebFetch: 'baca laman web' };
@@ -59,12 +91,12 @@ function giliran() {
 }
 function jalan(t) {
   t.status = 'kerja'; t.mula = Date.now(); t.buat = 'baru mula'; delete t.ralat;
-  catat(t.staf, `mula kerja: ${t.teks}`);
+  catat(t.staf, `mula kerja: ${t.teks}`, t.bisnes);
   const args = ['-p', '--agent', t.staf, '--output-format', 'stream-json', '--verbose', '--strict-mcp-config', '--tools', ALAT, '--allowedTools', 'WebSearch,WebFetch'];
   if (cfg.model) args.push('--model', cfg.model);
   if (t.sesi && /^[\w-]+$/.test(t.sesi)) args.push('--resume', t.sesi);
   // Teks tugasan masuk melalui stdin, tak pernah melalui baris arahan.
-  const p = spawn(CLAUDE, args, { cwd: AKAR, shell: WIN, detached: !WIN, env: { ...process.env, PEJABAT_AI: '1' } });
+  const p = spawn(CLAUDE, args, { cwd: t.bisnes ? dirBisnes(t.bisnes) : AKAR, shell: WIN, detached: !WIN, env: { ...process.env, PEJABAT_AI: '1' } });
   proses.set(t.id, p);
   let baki = '', ralat = '', hasil = null, tamat = false;
   const had = setTimeout(() => { ralat = 'Melebihi had 15 minit.'; bunuh(p); }, HAD_MASA);
@@ -83,8 +115,8 @@ function jalan(t) {
   const selesai = kod => {
     if (tamat) return; tamat = true; clearTimeout(had); proses.delete(t.id); delete t.buat; t.siap = Date.now();
     if (t.status === 'batal') {}
-    else if (hasil && !hasil.is_error && hasil.result) { t.status = 'semak'; t.hasil = hasil.result; delete t.nota; catat(t.staf, `siap, tunggu bos: ${t.teks}`); }
-    else { t.status = 'gagal'; t.ralat = (hasil?.result || ralat || `Claude berhenti dengan kod ${kod}.`).trim(); catat(t.staf, `gagal: ${t.teks}`); }
+    else if (hasil && !hasil.is_error && hasil.result) { t.status = 'semak'; t.hasil = hasil.result; delete t.nota; catat(t.staf, `siap, tunggu bos: ${t.teks}`, t.bisnes); }
+    else { t.status = 'gagal'; t.ralat = (hasil?.result || ralat || `Claude berhenti dengan kod ${kod}.`).trim(); catat(t.staf, `gagal: ${t.teks}`, t.bisnes); }
     kemas(); giliran();
   };
   p.on('error', e => { ralat = e.code === 'ENOENT' ? 'Claude Code tak dijumpai. Pasang dulu, kemudian log masuk dengan arahan: claude' : e.message; selesai(-1); });
@@ -96,31 +128,57 @@ function bunuh(p) { try { WIN ? spawn('taskkill', ['/pid', String(p.pid), '/T', 
 function simpanHasil(t) {
   const d = new Date(), z = n => String(n).padStart(2, '0');
   const nama = `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${t.staf}-${t.id}.md`;
-  fs.mkdirSync(path.join(AKAR, 'hasil'), { recursive: true });
-  fs.writeFileSync(path.join(AKAR, 'hasil', nama), `# ${t.teks}\n\n${t.hasil}\n`);
-  return 'hasil/' + nama;
+  const dir = path.join(t.bisnes ? dirBisnes(t.bisnes) : AKAR, 'hasil');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, nama), `# ${t.teks}\n\n${t.hasil}\n`);
+  return path.relative(AKAR, path.join(dir, nama)).replaceAll('\\', '/');
 }
 
 const API = {
+  bisnes(b) {
+    const nama = String(b.nama || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!nama) throw Error('Tulis nama bisnes dulu.');
+    let id = b.id;
+    if (id ? !bisnes.has(id) : false) throw Error('Bisnes ini tak dijumpai.');
+    if (!id) {
+      const asas = nama.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'bisnes';
+      id = /^(con|prn|aux|nul|com\d|lpt\d)$/.test(asas) ? asas + '-1' : asas; // nama terlarang di Windows
+      for (let i = 2; bisnes.has(id) || fs.existsSync(dirBisnes(id)); i++) id = `${asas}-${i}`;
+    }
+    const p = { ...bisnes.get(id), id, nama, warna: /^#[0-9a-f]{6}$/i.test(b.warna) ? b.warna : '#c92f28' };
+    for (const k in MEDAN) p[k] = String(b[k] || '').trim().slice(0, 4000);
+    pasangBisnes(p); fs.writeFileSync(path.join(dirBisnes(id), 'profil.json'), JSON.stringify(p, null, 2)); bisnes.set(id, p); siar();
+    return { id };
+  },
+  arkib(b) {
+    const p = bisnes.get(b.id); if (!p) throw Error('Bisnes ini tak dijumpai.');
+    if (b.arkib && data.tugas.some(t => t.bisnes === p.id && ['kerja', 'beratur'].includes(t.status))) throw Error('Staf masih buat kerja untuk bisnes ini. Tunggu siap atau batalkan dulu.');
+    p.arkib = !!b.arkib; fs.writeFileSync(path.join(dirBisnes(p.id), 'profil.json'), JSON.stringify(p, null, 2)); siar();
+  },
+  folder(b) {
+    if (!bisnes.has(b.id)) throw Error('Bisnes ini tak dijumpai.');
+    spawn(WIN ? 'explorer' : process.platform === 'darwin' ? 'open' : 'xdg-open', [dirBisnes(b.id)], { stdio: 'ignore' }).on('error', () => {});
+  },
   tugas(b) {
     const teks = String(b.teks || '').trim().slice(0, 8000);
     if (!ids.has(b.staf) || !teks) throw Error('Pilih staf dan tulis tugasan dulu.');
-    data.tugas.push({ id: ++data.no, staf: b.staf, teks, status: 'beratur', masa: Date.now() });
+    if (!bisnes.has(b.bisnes) || bisnes.get(b.bisnes).arkib) throw Error('Pilih bisnes untuk tugasan ini.');
+    data.tugas.push({ id: ++data.no, staf: b.staf, bisnes: b.bisnes, teks, status: 'beratur', masa: Date.now() });
     data.tugas = data.tugas.slice(-500); kemas(); giliran();
   },
   semak(b) {
     const t = data.tugas.find(t => t.id === b.id);
     if (!t || !['semak', 'gagal'].includes(t.status)) throw Error('Kerja ini bukan lagi dalam semakan.');
-    if (b.keputusan === 'lulus' && t.status === 'semak') { t.fail = simpanHasil(t); t.status = 'lulus'; catat(t.staf, `diluluskan bos: ${t.teks}`); }
-    else if (b.keputusan === 'baiki') { t.nota = String(b.nota || '').trim().slice(0, 4000); if (!t.nota && t.status === 'semak') throw Error('Tulis apa yang perlu dibaiki.'); t.status = 'beratur'; catat(t.staf, t.nota ? `diminta baiki: ${t.nota}` : `cuba semula: ${t.teks}`); }
-    else if (b.keputusan === 'buang') { t.status = 'buang'; catat(t.staf, `dibuang: ${t.teks}`); }
+    if (b.keputusan === 'lulus' && t.status === 'semak') { t.fail = simpanHasil(t); t.status = 'lulus'; catat(t.staf, `diluluskan bos: ${t.teks}`, t.bisnes); }
+    else if (b.keputusan === 'baiki') { t.nota = String(b.nota || '').trim().slice(0, 4000); if (!t.nota && t.status === 'semak') throw Error('Tulis apa yang perlu dibaiki.'); t.status = 'beratur'; catat(t.staf, t.nota ? `diminta baiki: ${t.nota}` : `cuba semula: ${t.teks}`, t.bisnes); }
+    else if (b.keputusan === 'buang') { t.status = 'buang'; catat(t.staf, `dibuang: ${t.teks}`, t.bisnes); }
     else throw Error('Keputusan tak sah.');
     kemas(); giliran();
   },
   batal(b) {
     const t = data.tugas.find(t => t.id === b.id && ['kerja', 'beratur'].includes(t.status));
     if (!t) throw Error('Kerja ini sudah tamat.');
-    t.status = 'batal'; catat(t.staf, `dibatalkan: ${t.teks}`); const p = proses.get(t.id); if (p) bunuh(p); kemas();
+    t.status = 'batal'; catat(t.staf, `dibatalkan: ${t.teks}`, t.bisnes); const p = proses.get(t.id); if (p) bunuh(p); kemas();
   },
   hook(b) {
     if (!ids.has(b.agent_type)) return;
@@ -148,7 +206,7 @@ http.createServer((q, r) => {
     if (!f) return json(404, { ralat: 'Tiada.' });
     if (!/^application\/json/.test(q.headers['content-type'] || '')) return json(415, { ralat: 'JSON sahaja.' });
     let s = ''; q.setEncoding('utf8').on('data', d => { s += d; if (s.length > 1e5) q.destroy(); }).on('end', () => {
-      try { f(JSON.parse(s)); json(200, { ok: true }); } catch (e) { json(400, { ralat: e.message }); }
+      try { json(200, { ok: true, ...f(JSON.parse(s)) }); } catch (e) { json(400, { ralat: e.message }); }
     });
     return;
   }
