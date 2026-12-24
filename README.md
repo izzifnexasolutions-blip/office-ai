@@ -4,6 +4,10 @@ Satu company, satu office. Setiap office ada department, staf AI, kerja, angka d
 
 Staf ialah agent Claude Code yang guna langganan Claude kau di PC kau sendiri, jadi tak perlu API key. PC mesti hidup supaya staf boleh bekerja.
 
+## Masuk
+
+Pejabat dibuka dengan satu passkey, tanpa emel atau kata laluan. Pejabat jana passkey itu sekali semasa pendaftaran. Setiap peranti kekal masuk sehingga kau tekan Log keluar. Kalau passkey hilang, buat yang baru di HQ, tab "PC dan akaun", dari peranti yang masih masuk.
+
 ## Sambung PC (sekali sahaja)
 
 1. Pasang [Node.js](https://nodejs.org) versi 18 ke atas dan [Git](https://git-scm.com).
