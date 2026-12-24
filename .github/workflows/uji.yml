@@ -1,0 +1,21 @@
+name: Uji PC
+on: [push]
+permissions:
+  contents: read
+jobs:
+  pc:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node uji/pc.js
+      # Claude Code sebenar tanpa log masuk: pc.js mesti kesan dan beritahu bos.
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: node uji/pc.js --claude-sebenar

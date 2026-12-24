@@ -9,7 +9,7 @@ const LAMAN = 'https://office-ai-livid.vercel.app';
 const DATA = process.env.PEJABAT_DATA || path.join(AKAR, 'data'), DIR = process.env.PEJABAT_BISNES || path.join(AKAR, 'bisnes');
 const FAIL = path.join(DATA, 'sambungan.json');
 const ALAT = 'Read,Glob,Grep,WebSearch,WebFetch'; // baca sahaja: staf tak boleh ubah fail, jalankan arahan atau hantar apa-apa
-const HAD_MASA = 15 * 60e3, SELANG = +(process.env.PEJABAT_SELANG || 4000);
+const HAD_MASA = 15 * 60e3, SELANG = +(process.env.PEJABAT_SELANG || 4000), SEMAK = Math.min(30e3, SELANG * 10);
 const awan = JSON.parse(fs.readFileSync(process.env.PEJABAT_TETAPAN || path.join(AKAR, 'public', 'tetapan.json'), 'utf8'));
 const tidur = ms => new Promise(r => setTimeout(r, ms)), jam = () => new Date().toLocaleTimeString('ms-MY', { hour12: false });
 
@@ -267,7 +267,13 @@ async function agihUmum() {
 }
 
 // ---------- Mula ----------
-const adaClaude = () => spawnSync(CLAUDE, ['--version'], { shell: WIN, encoding: 'utf8' }).status === 0;
+// null = sedia. Versi lama yang tiada `auth status` dianggap sudah log masuk.
+function masalahClaude() {
+  const j = (...a) => spawnSync(CLAUDE, a, { shell: WIN, encoding: 'utf8', timeout: 60e3 });
+  if (j('--version').status !== 0) return 'TAK DIJUMPAI. Pasang Claude Code di PC ini';
+  try { if (JSON.parse(j('auth', 'status').stdout).loggedIn === false) return 'BELUM LOG MASUK. Buka tetingkap baru, taip claude, dan log masuk'; } catch {}
+  return null;
+}
 async function sambung() {
   for (;;) {
     if (!tetap.token) {
@@ -296,13 +302,13 @@ async function pasangBuffer() {
   } catch (e) { console.error('\nTak berjaya: ' + e.message); process.exitCode = 1; }
 }
 async function mula() {
-  let ada = adaClaude(), semak = Date.now(), putus = false;
+  let masalah = masalahClaude(), ada = !masalah, semak = Date.now(), putus = false;
   const nama = await sambung();
-  console.log(`\n${nama} disambung ke ${LAMAN}\nClaude Code: ${ada ? 'dijumpai' : 'TAK DIJUMPAI. Pasang Claude Code dan log masuk, staf belum boleh kerja'}\nBiar tetingkap ini terbuka. Tekan Ctrl+C untuk berhenti.\n`);
+  console.log(`\n${nama} disambung ke ${LAMAN}\nClaude Code: ${masalah ? masalah + '. Staf belum boleh kerja, tugas akan menunggu' : 'sedia'}\nBiar tetingkap ini terbuka. Tekan Ctrl+C untuk berhenti.\n`);
   if (process.argv.includes('--buka')) WIN ? spawn('cmd', ['/c', 'start', '', LAMAN]) : spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [LAMAN]).on('error', () => {});
   pos({ rpc, folder, tarikRepo, DATA, jam, selang: Math.max(SELANG, SELANG < 4000 ? 0 : 10e3) });
   for (;;) {
-    if (!ada && Date.now() - semak > 60e3) { ada = adaClaude(); semak = Date.now(); }
+    if (!ada && Date.now() - semak > SEMAK) { masalah = masalahClaude(); ada = !masalah; semak = Date.now(); if (ada) console.log(`${jam()}  Claude Code sedia. Staf mula kerja.`); }
     try {
       const r = await rpc('pc_ambil', { p_had: ada ? Math.max(0, Math.min(4, tetap.had_serentak || 2) - proses.size) : 0, p_berjalan: [...proses.keys()].filter(Number.isInteger), p_claude: ada });
       if (putus) { putus = false; console.log(`${jam()}  Disambung semula.`); }

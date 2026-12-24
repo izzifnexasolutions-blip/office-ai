@@ -427,7 +427,7 @@ const SERVIS={tiktok:'TikTok',instagram:'Instagram',facebook:'Facebook',threads:
 const angkaC=id=>{const m=new Map();for(const a of S.angka)if(a.c==id)m.set(a.nama,[...(m.get(a.nama)||[]),a]);return[...m.values()].map(l=>({...l.at(-1),lama:l.length>1?l.at(-2):null}))};
 const ketua=c=>c.staf.find(s=>s.ketua)||c.staf[0],namaS=(c,id)=>C(c)?.staf.find(s=>s.id==id)?.nama||id;
 const pcHidup=()=>S.pc.some(p=>p.hidup),pcSedia=()=>S.pc.some(p=>p.hidup&&p.claude);
-const amaranPc=()=>pcSedia()?null:el('p',{kelas:'amaran'},pcHidup()?'PC kau disambung, tapi Claude Code tak dijumpai di situ. Pasang dan log masuk dulu.':S.pc.length?'PC kau tak hidup. Arahan akan beratur, dan staf mula bila PC dibuka.':'Belum ada PC disambung, jadi staf belum boleh mula kerja. ',!S.pc.length&&butang('Sambung PC',()=>{masuk('');buka('pc')}));
+const amaranPc=()=>pcSedia()?null:el('p',{kelas:'amaran'},pcHidup()?'PC kau disambung, tapi Claude Code di situ belum sedia. Pasang atau log masuk dulu, staf akan mula sendiri.':S.pc.length?'PC kau tak hidup. Arahan akan beratur, dan staf mula bila PC dibuka.':'Belum ada PC disambung, jadi staf belum boleh mula kerja. ',!S.pc.length&&butang('Sambung PC',()=>{masuk('');buka('pc')}));
 
 /* ---------- Kad kerja ---------- */
 let baiki=null;
@@ -547,7 +547,7 @@ function panelUpgrade(c){const D=cadang();if(!c)return[el('h2',{},'Upgrade peker
 /* ---------- Panel HQ ---------- */
 let kodPc=null,keyBaru=null;async function tukarKey(e){const k=keyBaru;e.target.disabled=true;try{await minta('/auth/v1/user',{m:'PUT',b:{password:kemasKey(k)},a:await kunciMasuk()});keyBaru=null;try{await minta('/auth/v1/logout?scope=others',{a:await kunciMasuk()})}catch{ralat('Passkey ditukar, tapi peranti lain mungkin masih masuk.');return}ralat('Passkey ditukar.')}catch(x){ralat(x.message)}finally{lukisPanel()}}
 function panelPc(){return[el('h2',{},'PC yang jalankan staf'),el('p',{},'Staf guna Claude Code di PC kau. PC mesti hidup dan tetingkap Buka Pejabat terbuka supaya kerja jalan.'),
- S.pc.map(p=>el('div',{kelas:'kerja-item'},el('b',{},p.nama),el('p',{kelas:'kecil'},p.hidup?(p.claude?'Hidup, sedia bekerja':'Hidup, tapi Claude Code tak dijumpai'):p.nampak?'Tak hidup sejak '+bila(p.nampak):'Belum pernah disambung'),butang(padam==p.id?'Tekan sekali lagi untuk putuskan':'Putuskan',()=>{if(padam!=p.id){padam=p.id;return lukisPanel()}padam='';kodPc=null;buatkan('buangPc',p.id)}))),
+ S.pc.map(p=>el('div',{kelas:'kerja-item'},el('b',{},p.nama),el('p',{kelas:'kecil'},p.hidup?(p.claude?'Hidup, sedia bekerja':'Hidup, tapi Claude Code belum dipasang atau belum log masuk'):p.nampak?'Tak hidup sejak '+bila(p.nampak):'Belum pernah disambung'),butang(padam==p.id?'Tekan sekali lagi untuk putuskan':'Putuskan',()=>{if(padam!=p.id){padam=p.id;return lukisPanel()}padam='';kodPc=null;buatkan('buangPc',p.id)}))),
  kodPc?el('div',{kelas:'kerja-item'},el('h3',{},'Kod sambungan'),el('p',{},'Kod ini ditunjuk sekali sahaja. Jangan kongsi dengan sesiapa.'),el('code',{kelas:'kod'},kodPc),el('div',{kelas:'baris'},butang('Salin kod',e=>salin(e.target,kodPc),'utama'),butang('Dah siap',()=>{kodPc=null;lukisPanel()})))
  :[medan('pc-nama','Nama PC',{panjang:60,ph:'Contoh: PC rumah'}),el('div',{kelas:'baris'},butang('Sambung PC baru',async()=>{if(mod!='langsung')return ralat('Dalam demo, PC tak boleh disambung.');const r=await buatkan('ciptaPc',isiM('pc-nama')||'PC');if(r){kodPc=r;tulis('pc-nama','');lukisPanel()}},'utama'))],
  el('h3',{},'Cara sambung'),el('ol',{kelas:'langkah'},['Pasang Node.js dan Claude Code di PC, kemudian log masuk Claude Code.','Muat turun folder office-ai daripada GitHub.','Tekan Sambung PC baru di atas dan salin kod.','Di PC, klik dua kali Buka Pejabat, tampal kod dan tekan Enter.'].map(x=>el('li',{},x))),
@@ -581,7 +581,7 @@ function keluar(){letakSesi(null);try{for(const k of Object.keys(localStorage))i
 
 /* ---------- Lukis panel dan tukar office ---------- */
 const TAB={hq:[['arahan','Arahan'],['lulus','Lulus'],['naik','Upgrade'],['pc','PC dan akaun']],office:[['report','Report'],['lulus','Lulus'],['pos','Pos'],['staf','Staf'],['naik','Upgrade'],['urus','Urus']]};
-function tandaMod(){const q=$('mod'),[t,w]=mod=='masuk'?['','']:mod=='demo'?['Demo, data contoh',1]:putus?['Terputus, cuba sambung semula',1]:pcSedia()?['PC disambung','']:pcHidup()?['Claude Code tak dijumpai di PC',1]:S.pc.length?['PC tak hidup',1]:['Belum ada PC',1];q.textContent=t;q.className=w?'wajib':''}
+function tandaMod(){const q=$('mod'),[t,w]=mod=='masuk'?['','']:mod=='demo'?['Demo, data contoh',1]:putus?['Terputus, cuba sambung semula',1]:pcSedia()?['PC disambung','']:pcHidup()?['Claude Code di PC belum sedia',1]:S.pc.length?['PC tak hidup',1]:['Belum ada PC',1];q.textContent=t;q.className=w?'wajib':''}
 function lukisPanel(){const isi=$('isi'),ak=document.activeElement,fid=isi.contains(ak)&&ak.id,sel=fid&&'selectionStart'in ak&&ak.type!='email'?[ak.selectionStart,ak.selectionEnd]:null,sk=isi.scrollTop,c=C(off);
  document.body.dataset.di=mod=='masuk'?'masuk':off?'office':'hq';$('hq').hidden=mod=='masuk'||!!off;$('minta').hidden=mod=='masuk'||!c&&(tab!='arahan'||!aktif().length)||tab=='urus'||tab=='staf'&&(pilihan||ubahS!=null);
  $('nama').textContent=c?c.nama:'Pejabat AI';document.title=c?c.nama+', Pejabat AI':'Pejabat AI';
