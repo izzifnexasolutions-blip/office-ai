@@ -50,7 +50,7 @@ p{margin:6px 0}.kecil{font-size:14px;color:var(--lembut)}
 .staf:hover{background:var(--isi)}
 .staf canvas{width:44px;height:44px;border-radius:12px;background:var(--isi)}
 .staf b{display:block;font-weight:600;line-height:1.2}.staf small{display:block;font-size:14px;color:var(--lembut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.st{font-size:14px;color:var(--lembut);font-weight:500}.st.kerja{color:var(--kerja)}.st.semak,.st.gagal{color:var(--tunggu)}
+.st{font-size:14px;color:var(--lembut);font-weight:500}.st.kerja,.st.belajar{color:var(--kerja)}.st.semak,.st.gagal{color:var(--tunggu)}
 .baris{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .kerja-item{padding:14px 0;border-bottom:1px solid var(--garis)}
 .kerja-item:last-child{border:0}
@@ -71,6 +71,7 @@ input[type=email],input[type=password],input[type=datetime-local]{width:100%;min
 .lantai{display:flex;justify-content:center;background:var(--w);padding:14px 10px 0;height:84px;overflow:hidden}.lantai canvas{width:62px;height:62px;margin:8px -7px 0}
 .isi-office{display:grid;gap:3px;padding:14px 16px 16px;width:100%}.isi-office b{font-size:20px;line-height:1.15}.isi-office small{font-size:14px;color:var(--lembut)}.isi-office .st{font-weight:600;font-size:15px;margin-top:6px}
 .tambah{align-items:center;justify-content:center;min-height:180px;font-weight:600;font-size:17px;background:none;border:2px dashed var(--ink)}
+.ilmu{list-style:none;padding:0;margin:6px 0}.ilmu li{padding:8px 0;border-bottom:1px solid var(--garis);overflow-wrap:anywhere}.ilmu button{display:block;margin-top:6px;font-size:14px}
 .petak{display:flex;align-items:center;gap:10px;font-weight:500;margin:0;min-height:44px;cursor:pointer}.petak input{width:20px;height:20px;accent-color:var(--merah);flex:none;margin:0}.petak small{color:var(--lembut);font-size:14px}
 .kapsyen{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}.nasib{list-style:none;padding:0;margin:8px 0;font-size:15px}.nasib li{padding:3px 0;overflow-wrap:anywhere}.nasib a{color:inherit;font-weight:600}
 .tutup{max-width:1200px;margin:26px auto 0}.tutup h3{color:var(--ink)}
@@ -177,7 +178,7 @@ const benda=[],sekat=new Set(),halang=new Set(),K=(x,y)=>x+','+y;
 const letak=(j,x,y,o={},lalu)=>{benda.push({d:x+y+1,x,y,j,o});if(!lalu)sekat.add(K(x,y))};
 const garisX=(j,y,a,z,pintu=[],o={})=>{for(let x=a;x<=z;x++)if(!pintu.includes(x)){benda.push({d:x+.5+y,x,y,j,o});halang.add('h'+K(x,y))}};
 const garisY=(j,x,a,z,pintu=[],o={})=>{for(let y=a;y<=z;y++)if(!pintu.includes(y)){benda.push({d:x+y+.5,x,y,j,o});halang.add('v'+K(x,y))}};
-const BILIK=[{n:'Mesyuarat',x:0,y:0,w:9,h:7,l:'kayu',tx:.4,ty:6.35},{n:'Bilik bos',x:9,y:0,w:7,h:7,l:'gelap',tx:12.6,ty:6.35},{n:'Lobi',x:16,y:0,w:7,h:9,l:'batu'},{n:'Studio',x:23,y:0,w:9,h:7,l:'studio',tx:23.5,ty:6.35},{x:0,y:7,w:32,h:2,l:'batu'},{n:'',x:0,y:9,w:18,h:9,l:'kayu'},{x:18,y:7,w:2,h:13,l:'batu'},{n:'Kafe',x:20,y:9,w:12,h:9,l:'jubin',tx:20.5,ty:16.8},{x:0,y:18,w:32,h:2,l:'batu'},{n:'Surau',x:0,y:20,w:10,h:8,l:'surau',tx:6.2,ty:27},{n:'Rehat',x:10,y:20,w:10,h:8,l:'rehat',tx:12.6,ty:27.2},{n:'Kolam',x:20,y:20,w:12,h:8,l:'dek',tx:22.4,ty:27.3}];
+const BILIK=[{n:'Mesyuarat',x:0,y:0,w:9,h:7,l:'kayu',tx:.4,ty:6.35},{n:'Bilik bos',x:9,y:0,w:7,h:7,l:'gelap',tx:12.6,ty:6.35},{n:'Lobi',x:16,y:0,w:7,h:9,l:'batu'},{n:'Upgrade',x:23,y:0,w:9,h:7,l:'studio',tx:23.5,ty:6.35},{x:0,y:7,w:32,h:2,l:'batu'},{n:'',x:0,y:9,w:18,h:9,l:'kayu'},{x:18,y:7,w:2,h:13,l:'batu'},{n:'Kafe',x:20,y:9,w:12,h:9,l:'jubin',tx:20.5,ty:16.8},{x:0,y:18,w:32,h:2,l:'batu'},{n:'Surau',x:0,y:20,w:10,h:8,l:'surau',tx:6.2,ty:27},{n:'Rehat',x:10,y:20,w:10,h:8,l:'rehat',tx:12.6,ty:27.2},{n:'Kolam',x:20,y:20,w:12,h:8,l:'dek',tx:22.4,ty:27.3}];
 // mesyuarat
 for(let x=2;x<7;x++)for(const y of[3,4])letak('meja',x,y,{v:(x+y)%2,kk:x==2||x==6?1:0});
 const RUSI=[];for(let x=2;x<7;x++){letak('kerusi',x,2,{k:'#2f7f91'},1);RUSI.push({x,y:2,a:0,d:1})}for(let x=2;x<7;x++){letak('bangku',x,5,{k:'#2f7f91'},1);RUSI.push({x,y:5,a:3,d:1})}letak('pokokBesar',0,0);letak('pokok',8,0);letak('pokok',0,6);
@@ -187,7 +188,7 @@ for(const x of[11,12,13])letak(x==12?'mejaA':'mejaB',x,3,{k:'#7d4e2e',v:x});leta
 // lobi
 for(const x of[18,19,20])letak('kaunter',x,3,{k:'#c92f28',v:x==19?3:0});letak('pokokBesar',16,0);letak('pokokBesar',22,0);
 // studio
-letak('kamera',26,3);letak('lampu',24,2);letak('lampu',28,2);letak('mejaA',30,4,{k:'#26343a'});letak('mejaB',31,4,{k:'#26343a',v:2});letak('kerusi',30,3,{k:'#c92f28'},1);letak('bangku',26,1,{k:'#f0c24b'},1);letak('pokok',31,0);
+letak('kamera',26,3);letak('lampu',24,2);letak('lampu',28,2);letak('mejaA',30,4,{k:'#26343a'});letak('mejaB',31,4,{k:'#26343a',v:2});letak('kerusi',30,3,{k:'#c92f28'},1);letak('bangku',26,1,{k:'#f0c24b'},1);for(const x of[25,27,29])letak('bangku',x,5,{k:'#f0c24b'},1);const KELAS=[25,27,29].map(x=>({x,y:5,a:3,d:1}));letak('pokok',31,0);
 // kerja
 garisX('pagar',9,0,17,[2,5,8,11,14,17]);garisX('pagar',18,0,17,[2,5,8,11,14,17]);
 const MEJA=[];for(const x of[0,3,6,9,12])for(const y of[11,14,17])MEJA.push({x,y:y-1,a:0,d:1,mx:x,my:y});
@@ -298,19 +299,19 @@ function lukisOrang(c,o,p,t,arah,duduk,jalan){ // p: 0 berdiri,1 duduk,2 solat d
  c.restore()}
 
 /* ---------- Keadaan ---------- */
-const kosong=()=>({no:-1,company:[],tugas:[],log:[],angka:[],pc:[],staf:[],pos:[],saluran:[]});let S=kosong();
+const kosong=()=>({no:-1,company:[],tugas:[],log:[],angka:[],pc:[],staf:[],pos:[],saluran:[],umum:[],ilmu:[],prestasi:[]});let S=kosong();
 const STAF=buatStaf('umum',0),orang=new Map();
-let off='';const C=id=>S.company.find(c=>c.id==id),aktif=()=>S.company.filter(c=>!c.arkib),ikutB=t=>!off||t.c==off,perluL=t=>(t.status=='semak'||t.status=='gagal')&&t.jenis!='pecahan'&&t.jenis!='report';
+let off='';const C=id=>S.company.find(c=>c.id==id),aktif=()=>S.company.filter(c=>!c.arkib),ikutB=t=>!off||t.c==off,perluL=t=>(t.status=='semak'||t.status=='gagal')&&!['pecahan','report','latihan'].includes(t.jenis);
 const namaPapan=()=>{const n=C(off)?.nama||'Pejabat AI';return n.length>16?n.slice(0,15).trim()+'…':n};
-function status(s){const T=S.tugas.filter(t=>t.c==off&&t.staf==s.id),d=(j,f)=>{const t=T.find(f);return t&&{j,teks:t.teks,buat:t.buat}};
+function status(s){const T=S.tugas.filter(t=>t.c==off&&t.staf==s.id),d=(j,f)=>{const t=T.find(f);return t&&{j:j=='kerja'&&t.jenis=='latihan'?'belajar':j,teks:t.teks,buat:t.jenis=='latihan'?'tengah belajar':t.buat}};
  return d('kerja',t=>t.status=='kerja')||d('semak',t=>t.status=='semak')||d('gagal',t=>t.status=='gagal'&&perluL(t))||d('tunggu',t=>t.status=='tunggu')||d('beratur',t=>t.status=='beratur')||{j:'lapang',teks:''}}
-const LABEL={kerja:'Kerja',semak:'Perlu lulus',gagal:'Tak siap',beratur:'Beratur',tunggu:'Tunggu staf',lapang:'Lapang'};
+const LABEL={kerja:'Kerja',belajar:'Belajar',semak:'Perlu lulus',gagal:'Tak siap',beratur:'Beratur',tunggu:'Tunggu staf',lapang:'Lapang'};
 const CAKAP={kafe:['Kopi O satu','Teh tarik kurang manis','Lapar pula','Siapa ambil kuih aku?'],surau:['Sekejap ya'],rehat:['Selesanya sofa ni','Rehat lima minit','Ada tugas panggil aku'],pingpong:['Pang!','Satu sama','Lagi satu set'],santai:['Cuaca elok','Pakai losyen dulu'],kolam:['Segarnya!','Sejuk weh','Dalam jugak ni']};
 function warisi(){const ada=new Set(S.staf.map(s=>s.id));for(const k of orang.keys())if(!ada.has(k))orang.delete(k);
  S.staf.forEach((s,i)=>{let o=orang.get(s.id);if(!o){o={id:s.id,fasa:i*1.7,kulit:i%3,laluan:[],p:0,arah:1,j:'',t:0,x:18+i%2+.5,y:7+(i>>1)%9+.5};orang.set(s.id,o)}Object.assign(o,{nama:s.nama,baju:s.baju,rambut:s.rambut,gaya:s.gaya,meja:MEJA[susun().indexOf(s)]||MEJA[i%MEJA.length]});
  const st=status(s),kump=st.j=='gagal'?'semak':st.j=='beratur'||st.j=='tunggu'?'kerja':st.j;o.st=st;if(o.j!==kump){o.j=kump;tuju(o)}})}
 function tuju(o){const guna=new Set([...orang.values()].filter(p=>p!==o&&p.kerusi).map(p=>p.kerusi));let k;
- if(o.j=='kerja')k=o.meja;else if(o.j=='semak')k=RUSI.find(r=>!guna.has(r))||RUSI[0];else k=pilih(LAPANG.filter(l=>!guna.has(l)&&l!==o.kerusi))||{x:18,y:12,a:1,d:0};
+ if(o.j=='kerja')k=o.meja;else if(o.j=='belajar')k=KELAS.find(r=>!guna.has(r))||KELAS[0];else if(o.j=='semak')k=RUSI.find(r=>!guna.has(r))||RUSI[0];else k=pilih(LAPANG.filter(l=>!guna.has(l)&&l!==o.kerusi))||{x:18,y:12,a:1,d:0};
  // keluar dari kolam atau sofa melalui tempat yang sama dia masuk
  const cx=Math.floor(o.x),cy=Math.floor(o.y);let mula=[cx,cy],awal=[];if(o.p&&o.kerusi?.via||sekat.has(K(cx,cy))&&o.kerusi?.via){mula=o.kerusi.via;awal=[mula]}
  const akhir=k.via||[k.x,k.y],r=laluan(...mula,...akhir)||[akhir];o.laluan=[...awal,...r,...(k.via?[[k.x,k.y]]:[])].map(([x,y])=>[x+.5,y+.5]);o.kerusi=k;o.p=0;o.tinggal=16+R()*26;o.bual=0}
@@ -364,9 +365,9 @@ function bingkai(n){requestAnimationFrame(bingkai);if(document.hidden||!dasar||!
  const semakN=S.tugas.filter(t=>perluL(t)&&ikutB(t)).length;
  if(semakN){const[x,y]=skrin(4.5,3.5,86),s=`${semakN} hasil tunggu kau`;c.font='600 15px Gabarito,sans-serif';const w=c.measureText(s).width+26;papan=[x-w/2,y-17,w,34];c.fillStyle='#c92f28';c.beginPath();c.roundRect(...papan,10);c.moveTo(x-6,y+16);c.lineTo(x,y+24);c.lineTo(x+6,y+16);c.fill();c.fillStyle='#fff';c.fillText(s,x,y+1)}else papan=null;
  const kotakTag=[];
- for(const o of[...orang.values()].sort((a,q)=>q.y+q.x-a.x-a.y)){const pil=o.id==(pilihan||tuding?.id),sibuk=o.st.j=='kerja';if(z<.5&&!pil&&!sibuk)continue;const[x,y]=skrin(o.x,o.y);if(x<-60||x>vw+60||y<-60||y>vh+80)continue;
+ for(const o of[...orang.values()].sort((a,q)=>q.y+q.x-a.x-a.y)){const pil=o.id==(pilihan||tuding?.id),sibuk=o.st.j=='kerja'||o.st.j=='belajar';if(z<.5&&!pil&&!sibuk)continue;const[x,y]=skrin(o.x,o.y);if(x<-60||x>vw+60||y<-60||y>vh+80)continue;
   c.font=`600 ${fs}px Gabarito,sans-serif`;const w=c.measureText(o.nama).width+20,h=fs+7;let ty=y+(o.p==3?12:9)*z+h/2;const kot=[x-w/2,ty-h/2,w,h];if(!pil&&kotakTag.some(k=>kot[0]<k[0]+k[2]&&kot[0]+w>k[0]&&kot[1]<k[1]+k[3]&&kot[1]+h>k[1]))continue;kotakTag.push(kot);
-  c.fillStyle='rgba(18,30,34,.86)';c.beginPath();c.roundRect(...kot,6);c.fill();c.fillStyle={kerja:'#6fdca4',semak:'#ffb040',gagal:'#ff6a5c',beratur:'#8fd0ff'}[o.st.j]||'#aebcbf';c.beginPath();c.arc(x-w/2+8,ty,3,0,7);c.fill();c.fillStyle='#fff';c.fillText(o.nama,x+5,ty+.5);
+  c.fillStyle='rgba(18,30,34,.86)';c.beginPath();c.roundRect(...kot,6);c.fill();c.fillStyle={kerja:'#6fdca4',belajar:'#f0c24b',semak:'#ffb040',gagal:'#ff6a5c',beratur:'#8fd0ff'}[o.st.j]||'#aebcbf';c.beginPath();c.arc(x-w/2+8,ty,3,0,7);c.fill();c.fillStyle='#fff';c.fillText(o.nama,x+5,ty+.5);
   const kata=sibuk&&!o.laluan.length&&(pil||z>.85)?((o.st.buat||'tengah kerja')):o.bual>0&&z>.6&&!o.laluan.length?o.kata:'';if(kata){c.font=`500 ${fs}px Gabarito,sans-serif`;const kw=c.measureText(kata).width+18,by=y-58*z-12;c.fillStyle=sibuk?'#1d7a4f':'#fffdf8';c.beginPath();c.roundRect(x-kw/2,by-12,kw,24,8);c.moveTo(x-5,by+11);c.lineTo(x,by+17);c.lineTo(x+5,by+11);c.fill();c.fillStyle=sibuk?'#fff':'#17262b';c.fillText(kata,x,by+.5)}}
 }
 const BOS={x:12.5,y:2.5,p:1,arah:0,baju:'#f4f1e8',rambut:'#1d1b1f',gaya:'pendek',kulit:1,fasa:3};
@@ -393,6 +394,7 @@ const LANGSUNG={
  async hasil(id){return(await rest('tugas?select=hasil&id=eq.'+id,'GET'))[0]?.hasil},
  lulusPos:(id,c,p)=>rpc('lulus_pos',{p_id:id,p_company:c,p_kapsyen:p.kapsyen,p_fail:p.fail,p_saluran:p.saluran,p_masa:p.masa,p_ai:p.ai}),hentiPos:id=>rpc('henti_pos',{p_id:id}),pasangSaluran:(id,c)=>rpc('pasang_saluran',{p_id:id,p_company:c||null}),
  async video(c){return(await rest('video?select=senarai&company_id=eq.'+c,'GET'))[0]?.senarai||[]},
+ umum:(t,l)=>rpc('arahan_umum',{p_teks:t,p_company:l}),urusUmum:(id,b)=>rpc('urus_umum',{p_id:id,p_buat:b}),ajar:(c,s,t)=>rpc('ajar',{p_company:c,p_staf:s,p_teks:t}),urusIlmu:(id,b)=>rpc('urus_ilmu',{p_id:id,p_buat:b}),
  ciptaPc:n=>rpc('cipta_pc',{p_nama:n}),buangPc:id=>rpc('buang_pc',{p_id:id})};
 const kerjaan=()=>mod=='langsung'?LANGSUNG:DEMO;
 let sibuk=0;
@@ -419,7 +421,7 @@ function hasilLambat(t,tajuk,sub){const kunci='h'+t.id,isi=el('div',{}),papar=as
  const d=el('details',{kelas:'lipat',ontoggle:e=>{if(e.target.open){buka2.add(kunci);papar()}else buka2.delete(kunci)}},el('summary',{},tajuk,sub&&el('small',{},sub)),isi);if(buka2.has(kunci))d.open=true;return d}
 
 /* ---------- Kira keadaan satu office ---------- */
-const utama=t=>t.jenis!='pecahan'&&t.jenis!='report',jalanS=t=>['kerja','beratur','tunggu'].includes(t.status);
+const utama=t=>!['pecahan','report','latihan'].includes(t.jenis),jalanS=t=>['kerja','beratur','tunggu'].includes(t.status);
 function kira(id){const T=S.tugas.filter(t=>t.c==id&&utama(t));return{buat:T.filter(jalanS),semak:T.filter(t=>t.status=='semak'),gagal:T.filter(t=>t.status=='gagal'),siap:T.filter(t=>t.status=='lulus'&&Date.now()-(t.siap||t.masa)<7*864e5)}}
 const SERVIS={tiktok:'TikTok',instagram:'Instagram',facebook:'Facebook',threads:'Threads'},posB=f=>S.pos.filter(p=>(!off||p.c==off)&&C(p.c)&&!C(p.c).arkib&&f(p)),posPerlu=p=>p.status=='draf'||p.status=='gagal',bilPos=id=>S.pos.filter(p=>p.c==id&&posPerlu(p)).length;
 const angkaC=id=>{const m=new Map();for(const a of S.angka)if(a.c==id)m.set(a.nama,[...(m.get(a.nama)||[]),a]);return[...m.values()].map(l=>({...l.at(-1),lama:l.length>1?l.at(-2):null}))};
@@ -474,13 +476,13 @@ function panelReport(c){const k=kira(c.id),r=S.tugas.filter(t=>t.c==c.id&&t.jeni
  (k.semak.length+k.gagal.length>0)&&[el('h3',{},'Perlu keputusan kau'),[...k.semak,...k.gagal].slice(0,4).map(t=>el('button',{type:'button',kelas:'pautan',onclick:()=>buka('lulus')},el('span',{},t.teks),el('small',{},t.status=='gagal'?'Tak siap':namaS(c.id,t.staf))))],
  k.buat.length>0&&[el('h3',{},'Sedang dibuat'),k.buat.map(itemJalan)],
  el('div',{kelas:'tajuk'},el('h3',{},'Angka penting'),butang('Kemas kini',()=>buka('urus'))),
- A.length?el('dl',{kelas:'angka'},A.map(a=>{const b=a.lama?a.nilai-a.lama.nilai:0;return el('div',{},el('dt',{},a.nama),el('dd',{},el('b',{},nombor(a.nilai,a.unit)),el('small',{},a.lama&&b?`${b>0?'naik':'turun'} ${nombor(Math.abs(b),a.unit)}, `:'',bila(a.masa))))})):el('p',{kelas:'kecil'},'Belum ada angka. Masukkan angka sebenar supaya report boleh baca keadaan company ini.')]}
+ A.length?el('dl',{kelas:'angka'},A.map(a=>{const b=a.lama?a.nilai-a.lama.nilai:0;return el('div',{},el('dt',{},a.nama),el('dd',{},el('b',{},nombor(a.nilai,a.unit)),el('small',{},a.lama&&b?`${b>0?'naik':'turun'} ${nombor(Math.abs(b),a.unit)}, `:'',bila(a.masa))))})):el('p',{kelas:'kecil'},'Belum ada angka. Masukkan angka sebenar supaya report boleh baca keadaan company ini.'),lipatLog()]}
 function panelStaf(c){if(ubahS!=null)return borangStaf(c);
  if(pilihan){const s=c.staf.find(s=>s.id==pilihan);if(!s){pilihan=null;return panelStaf(c)}const st=status(s),kid=`tugas-${c.id}-${s.id}`,T=S.tugas.filter(t=>t.c==c.id&&t.staf==s.id),hantar=async()=>{const v=isiM(kid);if(!v)return ralat('Tulis tugasan dulu.');if(await buatkan('tugas',c.id,s.id,v,'tugas')){tulis(kid,'');lukisPanel()}};
-  return[el('div',{kelas:'baris'},butang('Semua staf',()=>{pilihan=null;ikut=null;lukisPanel()}),butang('Ubah staf',()=>{ubahS=s.id;$('isi').scrollTop=0;lukisPanel()})),el('div',{kelas:'staf',style:'margin:10px 0'},muka(s,c.staf.indexOf(s)),el('div',{},el('h2',{style:'margin:0'},s.nama),el('small',{},`${s.jawatan}, ${s.jabatan}`)),el('span',{kelas:'st '+st.j},LABEL[st.j])),
+  return[el('div',{kelas:'baris'},butang('Semua staf',()=>{pilihan=null;ikut=null;lukisPanel()}),butang('Ubah staf',()=>{ubahS=s.id;$('isi').scrollTop=0;lukisPanel()}),butang('Upgrade',()=>{buka2.add(`up-${c.id}-${s.id}`);buka('naik')})),el('div',{kelas:'staf',style:'margin:10px 0'},muka(s,c.staf.indexOf(s)),el('div',{},el('h2',{style:'margin:0'},s.nama),el('small',{},`${s.jawatan}, ${s.jabatan}. Tahap ${tahap(c.id,s.id).t}`)),el('span',{kelas:'st '+st.j},LABEL[st.j])),
    T.filter(t=>utama(t)&&jalanS(t)).map(itemJalan),T.filter(perluL).map(itemKerja),amaranPc(),medan(kid,`Beri tugas terus kepada ${s.nama}`,{jenis:'area',ph:`Apa yang ${s.nama} perlu buat?`,panjang:8000}),el('div',{kelas:'baris'},butang('Hantar tugas',hantar,'utama')),
    (s.tugas||[]).map(t=>butang(t,()=>{$(kid).value=t;tulis(kid,t);$(kid).focus()},'cip')),
-   T.some(t=>['lulus','siap'].includes(t.status)&&t.jenis!='report')&&[el('h3',{},'Kerja lepas'),T.filter(t=>['lulus','siap'].includes(t.status)&&t.jenis!='report').slice(-10).reverse().map(t=>hasilLambat(t,t.teks.slice(0,120),bila(t.siap||t.masa)))]]}
+   T.some(t=>['lulus','siap'].includes(t.status)&&!['report','latihan'].includes(t.jenis))&&[el('h3',{},'Kerja lepas'),T.filter(t=>['lulus','siap'].includes(t.status)&&!['report','latihan'].includes(t.jenis)).slice(-10).reverse().map(t=>hasilLambat(t,t.teks.slice(0,120),bila(t.siap||t.masa)))]]}
  const cr=el('input',{type:'search',id:'cari',placeholder:'Cari nama atau jawatan','aria-label':'Cari staf',oninput:e=>{cari=e.target.value;lukisPanel()}});cr.value=cari;const k=[cr];let jb='';
  [...c.staf].map((s,i)=>[s,i]).sort((a,b)=>urutJab(c,a[0])-urutJab(c,b[0])).forEach(([s,i])=>{if(!`${s.nama} ${s.jawatan} ${s.jabatan}`.toLowerCase().includes(cari.toLowerCase().trim()))return;if(s.jabatan!=jb)k.push(el('h3',{},jb=s.jabatan));const st=status(s);k.push(el('button',{type:'button',kelas:'staf',onclick:()=>bukaStaf(s.id)},muka(s,i),el('span',{},el('b',{},s.nama),el('small',{},st.teks||s.jawatan)),el('span',{kelas:'st '+st.j},LABEL[st.j])))});
  if(k.length==1)k.push(el('p',{kelas:'kecil'},'Tiada staf dengan nama itu.'));k.push(el('div',{kelas:'baris',style:'margin-top:18px'},butang('Tambah staf',()=>{ubahS='';$('isi').scrollTop=0;lukisPanel()})));return k}
@@ -507,6 +509,41 @@ function panelLulus(){const T=S.tugas.filter(t=>perluL(t)&&ikutB(t)),L=S.tugas.f
  const D=off?[]:posB(posPerlu);return[D.map(itemPos),T.length||D.length?T.map(itemKerja):[el('h2',{},'Meja kau kosong'),el('p',{},'Bila staf siap kerja, hasilnya masuk ke sini untuk kau luluskan.')],L.length>0&&[el('h3',{},'Sudah diluluskan'),L.map(t=>hasilLambat(t,t.teks.slice(0,120),`${off?'':(C(t.c)?.nama||'')+', '}${bila(t.siap||t.masa)}`))]]}
 const panelLog=()=>{const l=S.log.filter(x=>!off||x.c==off).slice(-80).reverse();return l.length?l.map(l=>el('div',{kelas:'log'},el('time',{},jam(l.masa)),el('span',{},el('b',{},namaS(l.c,l.staf)+' '),l.teks,!off&&el('div',{},tagC(l.c))))):[el('p',{},'Belum ada aktiviti.')]};
 
+/* ---------- Arahan umum ---------- */
+let sasaran=new Set();const sasarC=()=>aktif().filter(c=>sasaran.has(c.id));
+function labelUmum(){const A=aktif(),P=sasarC();return A.length==1?`Arahan umum, terus ke ${A[0].nama}`:P.length?'Arahan umum untuk '+P.map(c=>c.nama).join(', '):'Arahan umum, sistem pilih office'}
+function itemUmum(g){const T=S.tugas.filter(t=>t.u==g.id),kata=t=>({beratur:'beratur',kerja:'ketua sedang '+(t.buat||'bekerja'),tunggu:'staf sedang buat',semak:'siap, tunggu kau',gagal:'tak siap',lulus:'diluluskan',buang:'dibuang',batal:'dibatalkan',siap:'siap'}[t.status]);
+ return el('div',{kelas:'kerja-item'},el('b',{},g.teks),el('p',{kelas:'kecil'},g.status=='beratur'?(pcSedia()?'Sistem akan pilih office sekejap lagi.':'Tunggu PC kau hidup untuk pilih office.'):g.status=='kerja'?'Sistem sedang pilih office.':bila(g.masa)),
+  g.status=='gagal'&&el('p',{kelas:'amaran'},g.ralat||'Tak dapat diagihkan.'),
+  T.map(t=>{const anak=S.tugas.filter(a=>a.induk==t.id&&a.status!='batal');return el('button',{type:'button',kelas:'pautan',onclick:()=>{masuk(t.c);buka(perluL(t)?'lulus':'report')}},el('span',{},tagC(t.c),el('br'),`${namaS(t.c,t.staf)}${anak.length?' gerakkan '+anak.map(a=>namaS(t.c,a.staf)).join(', '):''}`),el('small',{},kata(t)))}),
+  g.status=='gagal'?el('div',{kelas:'baris'},butang('Cuba semula',()=>buatkan('urusUmum',g.id,'semula'),'utama'),butang('Buang',()=>buatkan('urusUmum',g.id,'batal'))):['beratur','kerja'].includes(g.status)&&butang('Batalkan',()=>buatkan('urusUmum',g.id,'batal')))}
+function panelArahan(){const A=aktif(),U=[...S.umum].reverse(),n=S.tugas.filter(perluL).length+posB(posPerlu).length;
+ return[el('h2',{},'Arahan umum'),el('p',{},'Tulis sekali di kotak bawah. Ketua office gerakkan pekerja yang sesuai, dan hasilnya datang kepada kau untuk diluluskan.'),amaranPc(),
+ A.length>1&&[el('label',{},'Hantar kepada'),el('div',{kelas:'jenis',role:'group','aria-label':'Hantar kepada'},butang('Sistem pilih',()=>{sasaran.clear();lukisPanel()},'',{'aria-pressed':String(!sasarC().length)}),A.map(c=>butang(c.nama,()=>{sasaran.has(c.id)?sasaran.delete(c.id):sasaran.add(c.id);lukisPanel()},'',{'aria-pressed':String(sasaran.has(c.id))})))],
+ n>0&&el('button',{type:'button',kelas:'pautan',onclick:()=>buka('lulus')},el('span',{},`${n} perkara menunggu keputusan kau`),el('small',{},'Buka')),
+ U.length>0&&[el('h3',{},'Arahan terkini'),U.map(itemUmum)],lipatLog()]}
+const lipatLog=()=>{const d=el('details',{kelas:'lipat',ontoggle:e=>e.target.open?buka2.add('log'):buka2.delete('log')},el('summary',{},'Aktiviti'),panelLog());d.open=buka2.has('log');return d};
+
+/* ---------- Upgrade: pekerja belajar ---------- */
+const ilmuS=(c,s)=>S.ilmu.filter(i=>i.c==c&&i.staf==s&&i.status=='aktif'),cadang=()=>S.ilmu.filter(i=>i.status=='cadang'&&C(i.c)&&!C(i.c).arkib&&ikutB(i)),SUMBER={teguran:'daripada teguran kau',latihan:'daripada latihan',bos:'kau ajar sendiri'};
+// Tahap naik ikut perkara yang betul-betul berlaku: ilmu yang aktif dan kerja yang kau luluskan.
+function tahap(c,s){const p=S.prestasi.find(p=>p.c==c&&p.staf==s)||{lulus:0,sekali:0},n=ilmuS(c,s).length;return{n,...p,t:1+Math.floor(Math.sqrt(n+p.lulus)),kata:`${n} ilmu, ${p.lulus} kerja diluluskan${p.lulus?`, ${Math.round(p.sekali/p.lulus*100)}% tanpa dibaiki`:''}`}}
+function itemCadang(i){return el('section',{kelas:'kerja-item'},!off&&tagC(i.c),el('b',{},namaS(i.c,i.staf)+' nak belajar ini'),el('p',{},i.teks),i.sebab&&el('p',{kelas:'kecil',style:'overflow-wrap:anywhere'},i.sebab),i.ganti.length>0&&el('p',{kelas:'kecil'},'Ganti yang lama: '+(S.ilmu.filter(x=>i.ganti.includes(x.id)).map(x=>x.teks).join('; ')||'sudah dibuang')),
+ el('div',{kelas:'baris'},butang('Terima',()=>buatkan('urusIlmu',i.id,'terima'),'utama'),butang('Tolak',()=>buatkan('urusIlmu',i.id,'tolak'))))}
+const itemIlmu=i=>el('li',{},i.teks+' ',el('small',{},SUMBER[i.sumber]),butang(padam=='i'+i.id?'Pasti buang?':'Buang',()=>{if(padam!='i'+i.id){padam='i'+i.id;return lukisPanel()}padam='';buatkan('urusIlmu',i.id,'buang')}));
+const latihS=(c,s)=>{const t=S.tugas.filter(t=>t.c==c.id&&t.staf==s.id&&t.jenis=='latihan').at(-1),j=t&&jalanS(t);return{t,b:butang(j?(t.status=='kerja'?'Sedang belajar':'Tunggu giliran'):'Latih',()=>buatkan('tugas',c.id,s.id,'Latihan daripada bos','latihan'),'',{disabled:j?'':null})}};
+function lipatStaf(c,s,i){const k=`up-${c.id}-${s?s.id:'semua'}`,L=ilmuS(c.id,s?s.id:null),h=s&&tahap(c.id,s.id),lt=s&&latihS(c,s);
+ const d=el('details',{kelas:'lipat',ontoggle:e=>e.target.open?buka2.add(k):buka2.delete(k)},el('summary',{},s?`${s.nama}, tahap ${h.t}`:'Semua pekerja',el('small',{},s?`${s.jawatan}. ${h.kata}`:`${L.length} ilmu dikongsi satu office`)),
+  L.length?el('ul',{kelas:'ilmu'},L.map(itemIlmu)):el('p',{kelas:'kecil'},'Belum ada ilmu disimpan.'),lt?.t?.status=='gagal'&&el('p',{kelas:'amaran'},'Latihan lepas tak siap: '+(lt.t.ralat||'')),lt?.t?.status=='siap'&&hasilLambat(lt.t,'Latihan terakhir',bila(lt.t.siap)),s&&el('div',{kelas:'baris'},lt.b));d.open=buka2.has(k);return d}
+function panelUpgrade(c){const D=cadang();if(!c)return[el('h2',{},'Upgrade pekerja'),el('p',{},'Pekerja belajar daripada teguran kau, latihan dan apa yang kau ajar. Ilmu setiap office berasingan.'),D.map(itemCadang),
+  aktif().map(c=>{const n=S.ilmu.filter(i=>i.c==c.id&&i.status=='aktif').length;return el('button',{type:'button',kelas:'pautan',onclick:()=>{masuk(c.id);buka('naik')}},el('span',{},c.nama),el('small',{},`${n} ilmu`))}),!aktif().length&&el('p',{kelas:'kecil'},'Buka office dulu.')];
+ const p=`ajar-${c.id}-`,mati=c.profil?.latih=='mati';
+ return[el('h2',{},'Upgrade pekerja'),D.length>0&&[el('p',{kelas:'kecil'},'Terima hanya yang betul. Pekerja mula pakai pada kerja seterusnya.'),D.map(itemCadang)],
+ el('h3',{},'Ajar pekerja'),medan(p+'staf','Siapa',{pilihan:[['','Semua pekerja'],...c.staf.map(s=>[s.id,`${s.nama}, ${s.jawatan}`])]}),medan(p+'teks','Apa yang perlu diingat',{jenis:'area',panjang:500,ph:'Contoh: kapsyen mesti mula dengan soalan'}),
+ el('div',{kelas:'baris'},butang('Ajar',async()=>{const t=isiM(p+'teks');if(!t)return ralat('Tulis apa yang perlu diingat.');if(await buatkan('ajar',c.id,isiM(p+'staf'),t)){tulis(p+'teks','');lukisPanel();ralat('Sudah diingat. Dipakai pada kerja seterusnya.')}},'utama')),
+ el('h3',{},'Pekerja'),amaranPc(),lipatStaf(c,null),c.staf.map((s,i)=>lipatStaf(c,s,i)),
+ el('h3',{},'Latihan sendiri'),el('p',{kelas:'kecil'},mati?'Dimatikan. Pekerja hanya berlatih bila kau tekan Latih.':'Hidup. Bila PC tak ada kerja, seorang pekerja berlatih setiap hari, dan apa yang dia belajar tunggu kau terima. Ini guna sedikit had langganan Claude kau.'),butang(mati?'Hidupkan latihan sendiri':'Matikan latihan sendiri',()=>buatkan('company',c.id,{profil:{...c.profil,latih:mati?'':'mati'}}))]}
+
 /* ---------- Panel HQ ---------- */
 let kodPc=null,keyBaru=null;async function tukarKey(e){const k=keyBaru;e.target.disabled=true;try{await minta('/auth/v1/user',{m:'PUT',b:{password:kemasKey(k)},a:await kunciMasuk()});keyBaru=null;try{await minta('/auth/v1/logout?scope=others',{a:await kunciMasuk()})}catch{ralat('Passkey ditukar, tapi peranti lain mungkin masih masuk.');return}ralat('Passkey ditukar.')}catch(x){ralat(x.message)}finally{lukisPanel()}}
 function panelPc(){return[el('h2',{},'PC yang jalankan staf'),el('p',{},'Staf guna Claude Code di PC kau. PC mesti hidup dan tetingkap Buka Pejabat terbuka supaya kerja jalan.'),
@@ -520,7 +557,7 @@ function panelPc(){return[el('h2',{},'PC yang jalankan staf'),el('p',{},'Staf gu
 function panelBaru(){const p='co-baru-',f=medanProfil(p,{}),J=Object.keys(TEMPLAT),jn=ambil('draf-'+p+'jenis')||'umum',T=TEMPLAT[jn]||TEMPLAT.umum;
  return[el('h2',{},'Buka office baru'),medan(p+'nama','Nama company',{panjang:80}),el('label',{},'Jenis company'),el('div',{kelas:'jenis',role:'group','aria-label':'Jenis company'},J.map(j=>butang(TEMPLAT[j].nama,()=>{simpan('draf-'+p+'jenis',j);lukisPanel()},'',{'aria-pressed':String(j==jn)}))),
  el('p',{kelas:'kecil'},`Office ini dibuka dengan ${Object.values(T.jab).flat().length} staf dalam department ${Object.keys(T.jab).join(', ')}. Kau boleh ubah kemudian.`),el('details',{kelas:'lipat',open:ambil('draf-'+p+'buka')?'':null,ontoggle:e=>tulis(p+'buka',e.target.open?'1':'')},el('summary',{},'Maklumat company (boleh isi kemudian)'),f.el),
- el('div',{kelas:'baris',style:'margin-top:18px'},butang('Buka office',async()=>{const v=f.baca();if(!v.nama)return ralat('Tulis nama company dulu.');const id=await buatkan('company',null,{...v,jenis:jn,staf:buatStaf(jn,S.company.length)});if(id){f.buang();tulis(p+'buka','');masuk(id)}},'utama'),S.company.length>0&&butang('Batal',()=>{f.buang();buka('lulus')}))]}
+ el('div',{kelas:'baris',style:'margin-top:18px'},butang('Buka office',async()=>{const v=f.baca();if(!v.nama)return ralat('Tulis nama company dulu.');const id=await buatkan('company',null,{...v,jenis:jn,staf:buatStaf(jn,S.company.length)});if(id){f.buang();tulis(p+'buka','');masuk(id)}},'utama'),S.company.length>0&&butang('Batal',()=>{f.buang();buka('arahan')}))]}
 function lukisHQ(){const A=aktif(),X=S.company.filter(c=>c.arkib),ak=document.activeElement?.dataset?.masuk,sk=$('hq').scrollTop;
  $('hq').replaceChildren(el('div',{kelas:'grid'},A.map(c=>{const k=kira(c.id),n=k.semak.length+bilPos(c.id),g=k.gagal.length,b=k.buat.length,st=g?['gagal','Ada masalah']:n?['semak','Tunggu kau']:b?['kerja','Sibuk']:['','Tenang'],an=angkaC(c.id)[0];
   return el('button',{type:'button',kelas:'office','data-masuk':c.id,style:`--w:${c.warna}`,onclick:()=>masuk(c.id)},el('span',{kelas:'lantai'},c.staf.slice(0,5).map((s,i)=>muka(s,i))),el('span',{kelas:'isi-office'},el('b',{},c.nama),el('small',{},`${(TEMPLAT[c.jenis]||TEMPLAT.umum).nama}, ${c.staf.length} staf`),el('span',{kelas:'st '+st[0]},st[1]),el('span',{kelas:'kecil'},[b&&`${b} sedang dibuat`,n&&`${n} perlu kau`,g&&`${g} tak siap`].filter(Boolean).join(', ')||'Tiada kerja berjalan'),an&&el('span',{kelas:'kecil'},`${an.nama}: ${nombor(an.nilai,an.unit)}`)))}),
@@ -540,20 +577,20 @@ let borangMasuk=null;function panelMasuk(){if(borangMasuk)return borangMasuk;con
  return borangMasuk=[el('form',{onsubmit:hantar,kelas:'masuk'},el('h2',{},d?'Ini passkey kau':'Masuk pejabat'),el('p',{},d?'Tekan butang merah: passkey ini disalin dan pejabat terus dibuka. Lepas itu tampal passkey dalam Notes untuk masuk dari telefon atau PC lain. Jangan kongsi dengan sesiapa.':'Masukkan passkey kau.'),
   d?el('code',{kelas:'kod key',id:'key-baru'},key):[el('input',{type:'text',name:'username',value:'Pejabat AI',autocomplete:'username',hidden:''}),medan('passkey','Passkey',{jenis:'password',auto:'current-password',panjang:60,ph:'XXXX-XXXX-XXXX-XXXX-XXXX'})],
   el('div',{kelas:'baris',style:'margin-top:18px'},el('button',{kelas:'utama',id:'btn-masuk'},d?'Salin dan buka pejabat':'Masuk'),!d&&butang('Tunjuk passkey',e=>{const i=$('passkey'),t=i.type=='password';i.type=t?'text':'password';e.target.textContent=t?'Sorok passkey':'Tunjuk passkey'}),butang('Tengok demo',mulaDemo)),d&&butang('Aku sudah ada passkey',()=>{daftar=null;borangMasuk=null;lukisPanel()}))]}
-function keluar(){letakSesi(null);try{for(const k of Object.keys(localStorage))if(k.startsWith('pejabat-draf-')||k=='pejabat-office')localStorage.removeItem(k)}catch{}lambat.clear();buka2.clear();kodPc=null;keyBaru=null;borangMasuk=null;mod='masuk';off='';tab='masuk';S=kosong();warisi();binaDasar();segarkan(1)}
+function keluar(){letakSesi(null);try{for(const k of Object.keys(localStorage))if(k.startsWith('pejabat-draf-')||k=='pejabat-office')localStorage.removeItem(k)}catch{}lambat.clear();buka2.clear();sasaran.clear();kodPc=null;keyBaru=null;borangMasuk=null;mod='masuk';off='';tab='masuk';S=kosong();warisi();binaDasar();segarkan(1)}
 
 /* ---------- Lukis panel dan tukar office ---------- */
-const TAB={hq:[['lulus','Kelulusan'],['log','Aktiviti'],['pc','PC dan akaun']],office:[['report','Report'],['lulus','Lulus'],['pos','Pos'],['staf','Staf'],['log','Aktiviti'],['urus','Urus']]};
+const TAB={hq:[['arahan','Arahan'],['lulus','Lulus'],['naik','Upgrade'],['pc','PC dan akaun']],office:[['report','Report'],['lulus','Lulus'],['pos','Pos'],['staf','Staf'],['naik','Upgrade'],['urus','Urus']]};
 function tandaMod(){const q=$('mod'),[t,w]=mod=='masuk'?['','']:mod=='demo'?['Demo, data contoh',1]:putus?['Terputus, cuba sambung semula',1]:pcSedia()?['PC disambung','']:pcHidup()?['Claude Code tak dijumpai di PC',1]:S.pc.length?['PC tak hidup',1]:['Belum ada PC',1];q.textContent=t;q.className=w?'wajib':''}
 function lukisPanel(){const isi=$('isi'),ak=document.activeElement,fid=isi.contains(ak)&&ak.id,sel=fid&&'selectionStart'in ak&&ak.type!='email'?[ak.selectionStart,ak.selectionEnd]:null,sk=isi.scrollTop,c=C(off);
- document.body.dataset.di=mod=='masuk'?'masuk':off?'office':'hq';$('hq').hidden=mod=='masuk'||!!off;$('minta').hidden=!c||tab=='urus'||tab=='staf'&&(pilihan||ubahS!=null);
+ document.body.dataset.di=mod=='masuk'?'masuk':off?'office':'hq';$('hq').hidden=mod=='masuk'||!!off;$('minta').hidden=mod=='masuk'||!c&&(tab!='arahan'||!aktif().length)||tab=='urus'||tab=='staf'&&(pilihan||ubahS!=null);
  $('nama').textContent=c?c.nama:'Pejabat AI';document.title=c?c.nama+', Pejabat AI':'Pejabat AI';
  {const n=id=>{const k=kira(id);return k.semak.length+k.gagal.length+bilPos(id)},o=(v,t)=>el('option',{value:v},t),b=[o('','HQ, semua company'),...aktif().map(c=>o(c.id,c.nama+(n(c.id)?` (${n(c.id)})`:''))),o('+','Tambah company')],q=$('pilih');q.hidden=mod=='masuk';if(q.textContent!=b.map(x=>x.textContent).join(''))q.replaceChildren(...b);q.value=off}
  const perluT=S.tugas.filter(t=>perluL(t)&&ikutB(t)).length,perluP=posB(posPerlu).length,perlu=perluT+perluP;
- $('tab').hidden=mod=='masuk'||tab=='baru';$('tab').replaceChildren(...TAB[off?'office':'hq'].map(([k,l])=>el('button',{type:'button',role:'tab','data-t':k,'aria-selected':String(k==tab)},l,k=='lulus'&&(off?perluT:perlu)>0&&el('i',{},off?perluT:perlu),k=='pos'&&perluP>0&&el('i',{},perluP))));
- const k=mod=='masuk'?panelMasuk():c?{report:panelReport,staf:panelStaf,urus:panelUrus,lulus:panelLulus,pos:panelPos,log:panelLog}[tab](c):{lulus:panelLulus,log:panelLog,pc:panelPc,baru:panelBaru}[tab]();
+ $('tab').hidden=mod=='masuk'||tab=='baru';$('tab').replaceChildren(...TAB[off?'office':'hq'].map(([k,l])=>el('button',{type:'button',role:'tab','data-t':k,'aria-selected':String(k==tab)},l,k=='lulus'&&(off?perluT:perlu)>0&&el('i',{},off?perluT:perlu),k=='pos'&&perluP>0&&el('i',{},perluP),k=='naik'&&cadang().length>0&&el('i',{},cadang().length))));
+ const k=mod=='masuk'?panelMasuk():c?{report:panelReport,staf:panelStaf,urus:panelUrus,lulus:panelLulus,pos:panelPos,naik:panelUpgrade}[tab](c):{arahan:panelArahan,lulus:panelLulus,naik:panelUpgrade,pc:panelPc,baru:panelBaru}[tab]();
  isi.replaceChildren(...[k].flat(9).filter(Boolean));isi.scrollTop=sk;if(fid&&$(fid)){$(fid).focus({preventScroll:true});if(sel)try{$(fid).setSelectionRange(...sel)}catch{}}
- if(c){const kt=ketua(c);$('minta-teks').placeholder=`Minta apa sahaja daripada ${kt.nama}`;$('minta-label').textContent=`Arahan untuk office ${c.nama}`}
+ if(c){const kt=ketua(c);$('minta-teks').placeholder=`Minta apa sahaja daripada ${kt.nama}`;$('minta-label').textContent=`Arahan untuk office ${c.nama}`}else{$('minta-teks').placeholder='Contoh: semua office sediakan promosi hujung bulan';$('minta-label').textContent=labelUmum()}
  if(!off&&mod!='masuk')lukisHQ();
  const T=S.tugas.filter(ikutB);$('kira').hidden=mod=='masuk';$('nk').textContent=T.filter(t=>t.status=='kerja').length;$('nt').textContent=perlu;tandaMod()}
 function buka(t){tab=t;pilihan=null;ikut=null;baiki=null;ubahS=null;posBaru=false;padam='';$('isi').scrollTop=0;lukisPanel()}
@@ -561,13 +598,13 @@ function bukaStaf(id){if(mod=='masuk')return;tab='staf';pilihan=ikut=id;ubahS=nu
 $('tab').onclick=e=>{const t=e.target.closest('button');if(t)buka(t.dataset.t)};
 function pasangOffice(){S.staf=C(off)?.staf||(mod=='masuk'?STAF:[])}
 // Masuk office: peta, staf, kerja dan report semua bertukar kepada company itu sahaja.
-function masuk(id){off=C(id)&&!C(id).arkib?id:'';simpan('office',off);orang.clear();pasangOffice();binaDasar();warisi();dudukkan();muat();$('minta-teks').value=off?draf('minta-'+off):'';buka(off?'report':aktif().length?'lulus':'baru');
+function masuk(id){off=C(id)&&!C(id).arkib?id:'';simpan('office',off);orang.clear();pasangOffice();binaDasar();warisi();dudukkan();muat();$('minta-teks').value=draf('minta-'+off);buka(off?'report':aktif().length?'arahan':'baru');
  const c=C(off);if(c&&!S.tugas.some(t=>t.c==c.id&&t.jenis=='report'&&(jalanS(t)||hari(t.masa)==hari(Date.now()))))kerjaan().tugas(c.id,ketua(c).id,'Report untuk bos','report').then(()=>kerjaan().muat()).catch(()=>{})}
 $('pilih').onchange=e=>{if(e.target.value=='+'){masuk('');buka('baru')}else masuk(e.target.value)};
 $('minta-teks').oninput=e=>tulis('minta-'+off,e.target.value);
 $('minta-teks').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('minta').requestSubmit()}};
-$('minta').onsubmit=async e=>{e.preventDefault();const c=C(off),v=$('minta-teks').value.trim();if(!v)return ralat('Tulis apa yang kau nak dulu.');if(await buatkan('tugas',c.id,ketua(c).id,v,'arahan')){$('minta-teks').value='';tulis('minta-'+c.id,'');buka('report')}};
-let tanda='',tandaPeta='';function segarkan(paksa){const q=JSON.stringify([S.no,S.tugas,S.company,S.angka,S.pos,S.saluran,S.pc.map(p=>[p.id,p.hidup,p.claude]),S.log.length,S.log.at(-1)?.masa,putus]);if(paksa||q!==tanda){tanda=q;lukisPanel()}}
+$('minta').onsubmit=async e=>{e.preventDefault();const c=C(off),v=$('minta-teks').value.trim();if(!v)return ralat('Tulis apa yang kau nak dulu.');if(!c){const l=sasarC().map(c=>c.id);if(await buatkan('umum',v,l.length?l:null)){$('minta-teks').value='';tulis('minta-','');sasaran.clear();buka('arahan')}return}if(await buatkan('tugas',c.id,ketua(c).id,v,'arahan')){$('minta-teks').value='';tulis('minta-'+c.id,'');buka('report')}};
+let tanda='',tandaPeta='';function segarkan(paksa){const q=JSON.stringify([S.no,S.tugas,S.company,S.angka,S.pos,S.saluran,S.umum,S.ilmu,S.prestasi,S.pc.map(p=>[p.id,p.hidup,p.claude]),S.log.length,S.log.at(-1)?.masa,putus]);if(paksa||q!==tanda){tanda=q;lukisPanel()}}
 function terima(n){S={...kosong(),...n};if(off&&(!C(off)||C(off).arkib)){masuk('');return}pasangOffice();const p=JSON.stringify([namaPapan(),S.staf.map(s=>[s.id,s.jabatan])]);if(p!=tandaPeta||!dasar){tandaPeta=p;binaDasar()}warisi();segarkan()}
 
 /* ---------- Suasana dan bunyi ---------- */
@@ -587,11 +624,13 @@ const DEMO={async muat(){S.no++;terima(S)},
  async tugas(c,staf,teks,jenis){S.tugas.push({id:++no,c,staf,teks,jenis,status:'beratur',masa:kini()})},
  async putuskan(id,k,n){const t=cariT(id);t.status={lulus:'lulus',baiki:'beratur',buang:'buang'}[k];t.nota=n;cat(t,{lulus:'diluluskan bos',baiki:'diminta baiki',buang:'dibuang'}[k])},
  async batalkan(id){for(const t of S.tugas)if((t.id==id||t.induk==id)&&jalanS(t))t.status='batal'},
- async angka(c,nama,nilai,unit){S.angka.push({c,nama,nilai,unit,masa:kini()})},async buangAngka(c,n){S.angka=S.angka.filter(a=>a.c!=c||a.nama!=n)},async hasil(id){return cariT(id).hasil||HD},async lulusPos(id,c,p){let o=S.pos.find(x=>x.id==id);if(!o)S.pos.push(o={id:++no,c,masa:kini()});Object.assign(o,p,{mula:p.masa&&Date.parse(p.masa),status:'dijadual',hasil:{}})},async hentiPos(id){S.pos=S.pos.filter(p=>p.id!=id)},async pasangSaluran(id,c){S.saluran.find(s=>s.id==id).c=c||null},async video(){return['bahan/video/vios-2019.mp4']},async ciptaPc(){},async buangPc(){}};
+ async angka(c,nama,nilai,unit){S.angka.push({c,nama,nilai,unit,masa:kini()})},async buangAngka(c,n){S.angka=S.angka.filter(a=>a.c!=c||a.nama!=n)},async hasil(id){return cariT(id).hasil||HD},async umum(t,l){const A=aktif(),P=l||(A.length>1?A.slice(0,2):A).map(c=>c.id),id=++no;S.umum.push({id,teks:t,status:'siap',masa:kini()});for(const c of P)S.tugas.push({id:++no,u:id,c,staf:ketua(C(c)).id,teks:t,jenis:'arahan',status:'beratur',masa:kini()})},async urusUmum(id){S.umum=S.umum.filter(g=>g.id!=id)},
+ async ajar(c,s,t){S.ilmu.push({id:++no,c,staf:s||null,teks:t,sumber:'bos',status:'aktif',ganti:[],masa:kini()})},async urusIlmu(id,b){const i=S.ilmu.find(i=>i.id==id);if(b=='terima')i.status='aktif';else S.ilmu=S.ilmu.filter(x=>x!=i)},
+ async lulusPos(id,c,p){let o=S.pos.find(x=>x.id==id);if(!o)S.pos.push(o={id:++no,c,masa:kini()});Object.assign(o,p,{mula:p.masa&&Date.parse(p.masa),status:'dijadual',hasil:{}})},async hentiPos(id){S.pos=S.pos.filter(p=>p.id!=id)},async pasangSaluran(id,c){S.saluran.find(s=>s.id==id).c=c||null},async video(){return['bahan/video/vios-2019.mp4']},async ciptaPc(){},async buangPc(){}};
 function mulaDemo(){mod='demo';const m=kini(),mk=(id,nama,jenis,warna,i)=>({id,nama,jenis,warna,profil:{},arkib:false,staf:buatStaf(jenis,i)}),A=mk('d1','Kereta Contoh','kereta','#c92f28',0),B2=mk('d2','Insurans Contoh','insurans','#2f7f91',1),D=mk('d3','Dapur Contoh','makanan','#e0a030',2);
  A.report='## Keadaan sekarang\nIklan untuk 3 unit sudah siap ditulis. Skrip video masih dibuat.\n## Perlu keputusan bos\n- Luluskan iklan Vios sebelum dipos.\n## Apa kata angka\n**Unit terjual** naik daripada 6 kepada 9.\n## Cadangan seterusnya\n- Susun semula stok yang lebih 60 hari di yard.';A.reportMasa=m-36e5;
  const T=(c,j,teks,status,x={})=>({id:++no,c:c.id,staf:c.staf.find(s=>s.jawatan==j).id,teks,jenis:'tugas',status,masa:m-9e5,mula:m-6e5,siap:m-3e5,...x});
- S={...kosong(),no:1,company:[A,B2,D],saluran:[{id:'s1',servis:'tiktok',nama:'keretacontoh',sedia:true,c:'d1'},{id:'s2',servis:'threads',nama:'dapurcontoh',sedia:true,c:'d3'}],pos:[{id:1,c:'d1',staf:A.staf[1].id,fail:'bahan/video/vios-2019.mp4',kapsyen:'Vios 2019, satu owner. Jom datang tengok di yard.\n#kereta #vios',saluran:['s1'],mula:null,ai:false,status:'draf',hasil:{},masa:m-2e5}],pc:[{id:'x',nama:'PC contoh',hidup:true,claude:true}],
+ S={...kosong(),no:1,company:[A,B2,D],prestasi:[{c:'d1',staf:A.staf[1].id,lulus:3,sekali:2}],ilmu:[{id:1,c:'d1',staf:A.staf[1].id,teks:'Sebut mileage hanya kalau ada dalam kad servis.',sumber:'teguran',status:'aktif',ganti:[],masa:m}],saluran:[{id:'s1',servis:'tiktok',nama:'keretacontoh',sedia:true,c:'d1'},{id:'s2',servis:'threads',nama:'dapurcontoh',sedia:true,c:'d3'}],pos:[{id:1,c:'d1',staf:A.staf[1].id,fail:'bahan/video/vios-2019.mp4',kapsyen:'Vios 2019, satu owner. Jom datang tengok di yard.\n#kereta #vios',saluran:['s1'],mula:null,ai:false,status:'draf',hasil:{},masa:m-2e5}],pc:[{id:'x',nama:'PC contoh',hidup:true,claude:true}],
   tugas:[T(A,'Penulis Iklan Kereta','Tulis iklan Facebook untuk Vios 2019','semak',{hasil:'## Vios 2019, satu owner\nHarga: **isi harga di sini**\n\n- Mileage: isi mengikut kad servis\n- Boleh datang tengok di yard\n\nWhatsApp untuk buat temujanji.'}),T(A,'Penulis Skrip','Tulis 3 skrip video pendek 30 saat','kerja',{buat:'tulis draf',habis:m+2e4}),T(B2,'Penyelaras Renewal','Tulis mesej peringatan renewal 30, 14 dan 3 hari','kerja',{buat:'baca fail',habis:m+3e4}),T(D,'Penyelidik Pasaran','Cari 5 pesaing dan harga mereka','gagal',{ralat:'Contoh kerja yang tak siap: had langganan Claude habis. Cuba semula selepas had diperbaharui.'})],
   angka:[{c:'d1',nama:'Unit terjual bulan ini',nilai:6,unit:'unit',masa:m-7*864e5},{c:'d1',nama:'Unit terjual bulan ini',nilai:9,unit:'unit',masa:m-864e5},{c:'d2',nama:'Renewal bulan ini',nilai:41,unit:'',masa:m-864e5}],log:[]};
  clearInterval(masaDemo);masaDemo=setInterval(detikDemo,1e3);masuk('')}
@@ -600,6 +639,7 @@ function detikDemo(){if(mod!='demo')return clearInterval(masaDemo);let u=0;for(c
   else if(t.status=='kerja'&&kini()>t.habis){u=1;t.siap=kini();
    if(t.jenis=='arahan'&&!t.agih&&!t.nota){t.agih=1;t.status='tunggu';for(const s of C(t.c).staf.filter(s=>!s.ketua).sort(()=>R()-.5).slice(0,2))S.tugas.push({id:++no,c:t.c,staf:s.id,teks:`Bahagian ${s.jawatan} untuk: ${t.teks}`,jenis:'pecahan',induk:t.id,status:'beratur',masa:kini()});cat(t,'agihkan kerja kepada 2 staf')}
    else if(t.jenis=='report'){t.status='lulus';const c=C(t.c),k=kira(c.id);c.report=`## Keadaan sekarang\n${k.buat.length} kerja sedang dibuat, ${k.siap.length} siap minggu ini.\n## Perlu keputusan bos\n${k.semak.length||'Tiada'} hasil menunggu, ${k.gagal.length||'tiada'} tak siap.\n## Cadangan seterusnya\n- (Report contoh) Isi maklumat company di tab Urus supaya cadangan lebih tepat.`;c.reportMasa=kini()}
+   else if(t.jenis=='latihan'){t.status='siap';t.hasil='Latihan contoh. Dalam pejabat sebenar, pekerja semak rekod kerja dia dan cari cara lebih baik di web.';S.ilmu.push({id:++no,c:t.c,staf:t.staf,teks:'(Contoh) Letak faedah paling penting dalam ayat pertama.',sebab:'Contoh sebab dan sumber.',sumber:'latihan',status:'cadang',ganti:[],masa:kini()});cat(t,'habis berlatih')}
    else if(t.jenis=='pecahan'){t.status='siap';t.hasil=HD;const i=cariT(t.induk);if(i.status=='tunggu'&&!S.tugas.some(q=>q.induk==i.id&&jalanS(q)))i.status='beratur'}
    else{t.status='semak';t.hasil=(t.hasil||`## ${t.teks}\n${HD}`)+(t.nota?`\n\nNota bos diterima: ${t.nota}`:'');cat(t,'siap, tunggu bos')}}
   else if(t.status=='kerja'&&R()<.15){t.buat=pilih(BUAT);u=1}}if(u)DEMO.muat()}

@@ -32,6 +32,20 @@ Untuk ambil versi terbaru, klik dua kali `Kemas Kini.bat`.
 5. **Isi angka dan maklumat company** dalam tab Urus. Report hanya guna angka yang kau masukkan sendiri.
 6. **Sambung repo GitHub (pilihan).** Isi `nama-akaun/nama-repo` dalam tab Urus. PC salin fail teks repo itu ke `bahan/` dan staf baca dari situ. Video, gambar dan audio tidak dimuat turun. Repo private perlu Git di PC itu sudah log masuk GitHub.
 
+## Arahan umum
+
+Di HQ, tab Arahan, tulis satu arahan sekali sahaja. Sistem pilih office yang sesuai, ketua office itu gerakkan pekerjanya, dan hasil masuk ke tab Lulus. Kau juga boleh pilih office sendiri. Pembahagi hanya nampak nama, jenis, barang jualan dan department setiap office. Maklumat satu company tidak dihantar kepada company lain.
+
+## Upgrade: pekerja makin pandai
+
+Setiap pekerja ada senarai ilmu sendiri yang dibaca sebelum setiap kerja. Ilmu datang dari tiga tempat:
+
+- **Teguran kau.** Bila kau tekan "Minta baiki", pekerja tulis apa yang patut diingat. Ia disimpan hanya selepas kau luluskan hasil yang dibaiki.
+- **Latihan.** Pekerja semak rekod kerjanya, cari cara lebih baik di web, dan cadangkan paling banyak 3 perkara. Kau terima atau tolak satu-satu.
+- **Kau ajar sendiri.** Tulis dalam tab Upgrade, untuk seorang pekerja atau semua.
+
+Bila PC tak ada kerja, seorang pekerja dalam setiap office berlatih sekali sehari, kalau dia ada kerja baru sejak latihan lepas. Ini guna had langganan Claude kau, dan boleh dimatikan dalam tab Upgrade. Tahap pekerja dikira daripada ilmu yang aktif dan kerja yang kau luluskan. Model Claude itu sendiri tidak berubah; yang bertambah ialah ilmu dan contoh kerja yang dia ikut. Ilmu satu office tidak digunakan oleh office lain.
+
 ## Pos ke TikTok, Instagram, Facebook dan Threads
 
 Pos dihantar melalui [Buffer](https://buffer.com). Staf sediakan video, kapsyen dan masa sebagai draf. Tiada apa yang naik sebelum kau tekan "Luluskan dan pos".
