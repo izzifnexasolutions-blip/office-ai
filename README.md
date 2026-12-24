@@ -26,6 +26,7 @@ Untuk ambil versi terbaru, klik dua kali `Kemas Kini.bat`.
 3. **Minta apa sahaja.** Tulis di kotak bawah. Ketua office pilih staf, gabungkan hasil mereka dan hantar kepada kau.
 4. **Luluskan.** Lulus, minta baiki atau buang.
 5. **Isi angka dan maklumat company** dalam tab Urus. Report hanya guna angka yang kau masukkan sendiri.
+6. **Sambung repo GitHub (pilihan).** Isi `nama-akaun/nama-repo` dalam tab Urus. PC salin fail teks repo itu ke `bahan/` dan staf baca dari situ. Video, gambar dan audio tidak dimuat turun. Repo private perlu Git di PC itu sudah log masuk GitHub.
 
 ## Fail di PC
 

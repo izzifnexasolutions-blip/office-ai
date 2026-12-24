@@ -36,8 +36,42 @@ function folder(c) {
   for (const f of ['bahan', 'hasil', path.join('.claude', 'agents')]) fs.mkdirSync(path.join(d, f), { recursive: true });
   return d;
 }
-function pasang(t) {
-  const c = t.company, d = folder(c), staf = c.staf.filter(s => sahId(s.id));
+// Repo GitHub company: salinan fail teks sahaja (video, gambar dan audio tidak dimuat turun), guna log masuk Git di PC ini.
+const TEKS = ['*.md', '*.txt', '*.csv', '*.srt', '*.json', '!node_modules/'], repoTerkini = new Map(), sedangTarik = new Map();
+const git = (args, had = 5 * 60e3) => new Promise((jadi, gagal) => {
+  const p = spawn('git', args, { env: { ...process.env, GIT_LFS_SKIP_SMUDGE: '1', GIT_TERMINAL_PROMPT: '0' }, windowsHide: true }), t = setTimeout(() => p.kill(), had); let o = '', e = '';
+  p.stdout.setEncoding('utf8').on('data', d => o += d); p.stderr.setEncoding('utf8').on('data', d => e = (e + d).slice(-600));
+  p.on('error', x => { clearTimeout(t); gagal(Error(x.code === 'ENOENT' ? 'Git belum dipasang di PC ini.' : x.message)); });
+  p.on('close', k => { clearTimeout(t); k ? gagal(Error(e.trim() || 'Git berhenti sebelum siap.')) : jadi(o); });
+});
+async function tarikRepo(c, d) {
+  const teks = String(c.profil?.repo || '').trim(); if (!teks) return null;
+  const nama = teks.replace(/^https:\/\/github\.com\//i, '').replace(/\/$/, '').replace(/\.git$/, '');
+  if (!/^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_][\w.-]{0,99}$/i.test(nama)) throw Error(`Nama repo "${teks.slice(0, 80)}" tak sah. Guna bentuk nama-akaun/nama-repo.`);
+  const url = `${process.env.PEJABAT_GIT || 'https://github.com'}/${nama}`, f = 'git-' + nama.split('/')[1], dir = path.join(d, 'bahan', f), kunci = c.id + nama, lama = repoTerkini.get(kunci);
+  if (lama && Date.now() - lama.masa < 10 * 60e3) return lama;
+  if (!sedangTarik.has(kunci)) sedangTarik.set(kunci, (async () => {
+    let masa = Date.now(), amaran = '';
+    try {
+      if (fs.existsSync(dir)) { await git(['-C', dir, 'fetch', '-q', '--depth', '1', 'origin', 'HEAD']); await git(['-C', dir, 'reset', '-q', '--hard', 'FETCH_HEAD']); }
+      else {
+        const baru = dir + '.baru'; fs.rmSync(baru, { recursive: true, force: true });
+        await git(['clone', '-q', '--depth', '1', '--filter=blob:none', '--no-checkout', '-c', 'core.longpaths=true', url, baru]);
+        await git(['-C', baru, 'sparse-checkout', 'set', '--no-cone', ...TEKS]); await git(['-C', baru, 'checkout', '-q', 'HEAD']);
+        fs.renameSync(baru, dir);
+      }
+      const semua = (await git(['-C', dir, '-c', 'core.quotepath=off', 'ls-tree', '-r', '--name-only', 'HEAD'])).split('\n').filter(x => x && !x.includes('node_modules/'));
+      fs.writeFileSync(path.join(d, 'bahan', f + '-senarai-fail.txt'), semua.join('\n') + '\n');
+    } catch (e) {
+      if (!fs.existsSync(dir)) throw Error(`Repo ${nama} tak dapat dibaca di PC ini. Pastikan Git dipasang dan sudah log masuk GitHub yang betul. (${e.message.slice(-300)})`);
+      amaran = ' Kemas kini terakhir gagal, jadi salinan ini mungkin lama.'; console.error(`${jam()}  Repo ${nama} tak dapat dikemas kini: ${e.message.slice(-200)}`);
+    }
+    const r = { nama, f, masa, amaran }; repoTerkini.set(kunci, r); return r;
+  })().finally(() => sedangTarik.delete(kunci)));
+  return sedangTarik.get(kunci);
+}
+async function pasang(t) {
+  const c = t.company, d = folder(c), repo = await tarikRepo(c, d), staf = c.staf.filter(s => sahId(s.id));
   fs.writeFileSync(path.join(d, 'CLAUDE.md'), `<!-- Dijana oleh Pejabat AI. Ubah di link rasmi, tab Urus. -->
 # Company: ${c.nama}
 
@@ -45,7 +79,11 @@ ${Object.entries(MEDAN).map(([k, l]) => `## ${l}\n${c.profil?.[k] || 'Belum diis
 
 ## Angka yang bos masukkan
 ${t.angka.map(a => `- ${a.tarikh}: ${a.nama} = ${a.nilai}${a.unit ? ' ' + a.unit : ''}`).join('\n') || 'Belum ada.'}
-
+${repo ? `
+## Repo GitHub company
+Salinan fail teks daripada ${repo.nama} ada dalam \`bahan/${repo.f}/\`. Mula dengan README.md di situ. Senarai semua fail dalam repo, termasuk media, ada dalam \`bahan/${repo.f}-senarai-fail.txt\`.${repo.amaran}
+Video, gambar dan audio tidak dimuat turun. Jangan dakwa kau sudah menonton atau mendengarnya. Sebut laluan fail bila kau petik sesuatu daripada repo.
+` : ''}
 # Peraturan office
 
 - Kau hanya bekerja untuk ${c.nama}. Jangan sebut atau campur maklumat company lain.
@@ -127,7 +165,7 @@ function claude(t, cwd) {
 async function jalan(t) {
   const siapa = t.company.staf.find(s => s.id === t.staf)?.nama || t.staf;
   console.log(`${jam()}  ${t.company.nama}, ${siapa}: mula "${t.teks.slice(0, 70)}"`);
-  let r; try { if (!sahId(t.staf)) throw Error('ID staf tak sah.'); r = await claude(t, pasang(t)); } catch (e) { r = { ok: false, ralat: e.message }; }
+  let r; try { if (!sahId(t.staf)) throw Error('ID staf tak sah.'); r = await claude(t, await pasang(t)); } catch (e) { r = { ok: false, ralat: e.message }; }
   let rancangan = null;
   if (r.ok && t.jenis === 'arahan' && t.fasa === 'rancang' && !t.nota && !(rancangan = bacaRancangan(r.hasil))) r = { ok: false, ralat: 'Ketua tak beri pembahagian kerja yang boleh dibaca. Cuba semula.' };
   for (let i = 0; ; i++) {
