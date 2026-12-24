@@ -6,3 +6,4 @@
 - `supabase/migrations/` ialah pangkalan data. Setiap jadual dikunci dengan RLS ikut pemilik; PC hanya boleh guna fungsi `pc_*` dengan token sendiri.
 - `pos.js` menghantar pos yang bos sudah luluskan ke Buffer. Kunci Buffer kekal di PC bos. Kalau tak pasti Buffer sudah terima, tandakan `tak-pasti` dan jangan cuba semula sendiri.
 - Ilmu pekerja (`ilmu`) hanya aktif dengan keputusan bos: lulus hasil yang dibaiki, terima cadangan latihan, atau bos ajar sendiri. Jangan campur ilmu atau data antara company, termasuk dalam pembahagi arahan umum.
+- `node uji/pc.js` menguji `pc.js` dengan pejabat dan Claude tiruan. GitHub menjalankannya di Windows dan Linux setiap kali push (`.github/workflows/uji.yml`).
