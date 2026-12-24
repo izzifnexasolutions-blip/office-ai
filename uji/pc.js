@@ -43,7 +43,7 @@ srv.listen(0, '127.0.0.1', async () => {
   fs.writeFileSync(path.join(D, 'tetapan.json'), JSON.stringify({ url: 'http://127.0.0.1:' + srv.address().port, kunci: 'x' }));
   const kunciPath = Object.keys(process.env).find(k => k.toUpperCase() === 'PATH'), data = path.join(D, 'data');
   const env = { ...process.env, [kunciPath]: bin + path.delimiter + process.env[kunciPath], PEJABAT_DATA: data, PEJABAT_BISNES: path.join(D, 'bisnes'), PEJABAT_TETAPAN: path.join(D, 'tetapan.json'), PEJABAT_GIT: 'file://' + (WIN ? '/' : '') + path.join(D, 'git').replace(/\\/g, '/'), PEJABAT_SELANG: '200', PEJABAT_PORT: '4588' };
-  const mula = () => { const p = WIN ? spawn('cmd', ['/d', '/s', '/c', '"' + path.join(AKAR, 'Buka Pejabat.bat') + '"'], { env, windowsVerbatimArguments: true }) : spawn('node', [path.join(AKAR, 'pc.js')], { env }); p.o = ''; for (const s of [p.stdout, p.stderr]) s.setEncoding('utf8').on('data', d => p.o += d); return p; };
+  const mula = () => { const p = WIN ? spawn('cmd', ['/d', '/s', '/c', '""' + path.join(AKAR, 'Buka Pejabat.bat') + '""'], { env, windowsVerbatimArguments: true }) : spawn('node', [path.join(AKAR, 'pc.js')], { env }); p.o = ''; for (const s of [p.stdout, p.stderr]) s.setEncoding('utf8').on('data', d => p.o += d); return p; };
   fs.writeFileSync(path.join(D, 'belum-login'), '');
   if (process.argv.includes('--claude-sebenar')) {
     env[kunciPath] = process.env[kunciPath]; const p = mula(); await tunggu(() => p.o.includes('Tampal kod')); p.stdin.write(TOKEN + '\r\n');
@@ -52,7 +52,7 @@ srv.listen(0, '127.0.0.1', async () => {
   }
   let p = mula(); const log = () => fs.existsSync(path.join(D, 'panggilan.log')) ? fs.readFileSync(path.join(D, 'panggilan.log'), 'utf8').trim().split('\n').map(JSON.parse) : [];
   try {
-    S('minta kod sambungan', await tunggu(() => p.o.includes('Tampal kod')), p.o); p.stdin.write('  ' + TOKEN + ' \r\n');
+    S('minta kod sambungan', await tunggu(() => p.o.includes('Tampal kod')), p.o); if (bad) process.exit(1); p.stdin.write('  ' + TOKEN + ' \r\n');
     S('kod diterima dan disimpan', await tunggu(() => p.o.includes('PC uji disambung')) && JSON.parse(fs.readFileSync(path.join(data, 'sambungan.json'), 'utf8')).token === TOKEN, p.o);
     S('belum log masuk: diberitahu, tugas menunggu', await tunggu(() => claude === false) && p.o.includes('BELUM LOG MASUK'), p.o);
     fs.unlinkSync(path.join(D, 'belum-login')); S('lepas log masuk, terus sedia sendiri', await tunggu(() => claude === true), p.o);
